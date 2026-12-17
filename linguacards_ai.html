@@ -75,21 +75,27 @@
       "write": { v1: "write", v2: "wrote", v3: "written", tr1: "[raɪt]", tr2: "[rəʊt]", tr3: "[ˈrɪtn]", ru: "писать" }
     };
 
+    function loadInitialArray(primaryKey, fallbackKey) {
+      try {
+        const rawPrimary = localStorage.getItem(primaryKey);
+        if (rawPrimary) {
+          const parsed = JSON.parse(rawPrimary);
+          if (Array.isArray(parsed)) return parsed;
+        }
+        if (fallbackKey) {
+          const rawFallback = localStorage.getItem(fallbackKey);
+          if (rawFallback) {
+            const parsedFallback = JSON.parse(rawFallback);
+            if (Array.isArray(parsedFallback)) return parsedFallback;
+          }
+        }
+      } catch {}
+      return [];
+    }
+
     function App() {
-      const [deck, setDeck] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('lingua_deck') || '[]');
-        } catch {
-          return [];
-        }
-      });
-      const [masteredCards, setMasteredCards] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('lingua_mastered') || '[]');
-        } catch {
-          return [];
-        }
-      });
+      const [deck, setDeck] = useState(() => loadInitialArray('lingua_deck', 'deck'));
+      const [masteredCards, setMasteredCards] = useState(() => loadInitialArray('lingua_mastered', 'masteredCards'));
       const [activeTab, setActiveTab] = useState('study');
       const [currentIndex, setCurrentIndex] = useState(0);
       const [isFlipped, setIsFlipped] = useState(false);
@@ -97,6 +103,7 @@
       const [bulkInput, setBulkInput] = useState('');
       const [isBulkOpen, setIsBulkOpen] = useState(false);
       const [statusMsg, setStatusMsg] = useState('');
+      const [exportPreview, setExportPreview] = useState('');
 
       useEffect(() => {
         localStorage.setItem('lingua_deck', JSON.stringify(deck));
@@ -120,6 +127,112 @@
         utter.lang = 'en-US';
         utter.rate = 0.9;
         window.speechSynthesis.speak(utter);
+      };
+
+      const buildFullDumpObject = () => {
+        const allStorage = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            const val = localStorage.getItem(key);
+            try {
+              allStorage[key] = JSON.parse(val);
+            } catch {
+              allStorage[key] = val;
+            }
+          }
+        } catch {}
+
+        return {
+          exportedAt: new Date().toISOString(),
+          counts: {
+            deck: deck.length,
+            masteredCards: masteredCards.length,
+            activeCards: activeCards.length
+          },
+          deck,
+          masteredCards,
+          localStorageSnapshot: allStorage
+        };
+      };
+
+      const handleDownloadFullDump = () => {
+        const dumpObj = buildFullDumpObject();
+        const jsonText = JSON.stringify(dumpObj, null, 2);
+        setExportPreview(jsonText);
+
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `linguacards_full_export_${Date.now()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setStatusMsg(`Выгружено карточек: ${deck.length} (выучено: ${masteredCards.length})`);
+      };
+
+      const handleCopyFullDump = async () => {
+        const jsonText = JSON.stringify(buildFullDumpObject(), null, 2);
+        setExportPreview(jsonText);
+        try {
+          await navigator.clipboard.writeText(jsonText);
+          setStatusMsg('Вся информация скопирована в буфер обмена');
+        } catch {
+          setStatusMsg('JSON сформирован ниже — выделите и скопируйте вручную');
+        }
+      };
+
+      const handleImportJsonFile = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target?.result || '{}'));
+            let importedDeck = null;
+            let importedMastered = null;
+
+            if (Array.isArray(parsed)) {
+              importedDeck = parsed;
+            } else if (parsed && typeof parsed === 'object') {
+              if (Array.isArray(parsed.deck)) importedDeck = parsed.deck;
+              if (Array.isArray(parsed.masteredCards)) importedMastered = parsed.masteredCards;
+
+              if (parsed.localStorageSnapshot && typeof parsed.localStorageSnapshot === 'object') {
+                Object.entries(parsed.localStorageSnapshot).forEach(([k, v]) => {
+                  try {
+                    localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                  } catch {}
+                });
+                if (!importedDeck && Array.isArray(parsed.localStorageSnapshot.lingua_deck)) {
+                  importedDeck = parsed.localStorageSnapshot.lingua_deck;
+                }
+                if (!importedMastered && Array.isArray(parsed.localStorageSnapshot.lingua_mastered)) {
+                  importedMastered = parsed.localStorageSnapshot.lingua_mastered;
+                }
+              }
+            }
+
+            if (importedDeck) {
+              setDeck(importedDeck);
+            }
+            if (importedMastered) {
+              setMasteredCards(importedMastered);
+            }
+            setCurrentIndex(0);
+            setIsFlipped(false);
+
+            const total = importedDeck ? importedDeck.length : 0;
+            const mastered = importedMastered ? importedMastered.length : 0;
+            setStatusMsg(`Загружено из файла: слов ${total}, выучено ${mastered}`);
+          } catch {
+            setStatusMsg('Ошибка чтения JSON-файла');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
       };
 
       const parseLine = async (rawLine) => {
@@ -215,6 +328,7 @@
         setMasteredCards([]);
         setCurrentIndex(0);
         setIsFlipped(false);
+        setExportPreview('');
         localStorage.removeItem('lingua_deck');
         localStorage.removeItem('lingua_mastered');
         setStatusMsg('Словарь очищен');
@@ -299,7 +413,7 @@
                 </div>
               ) : (
                 <div className="text-center py-12 text-sm text-slate-400">
-                  Карточек в активной очереди пока нет. Добавьте слова сверху или нажмите «Списком».
+                  Карточек в активной очереди пока нет. Добавьте слова сверху, нажмите «Списком» или загрузите JSON-файл в разделе «Настройки».
                 </div>
               )
             )}
@@ -356,11 +470,43 @@
             )}
 
             {activeTab === 'settings' && (
-              <div className="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                <h2 className="font-bold text-base text-white">Настройки словаря</h2>
-                <button onClick={handleClearAll} className="w-full py-2.5 bg-red-950 hover:bg-red-900 border border-red-800 text-red-200 rounded-xl text-xs font-semibold">
-                  Удалить все слова разом
-                </button>
+              <div className="max-w-lg mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h2 className="font-bold text-base text-white">Настройки, выгрузка и загрузка файла</h2>
+                <p className="text-xs text-slate-400">
+                  Выгрузите всю информацию из приложения в JSON-файл или загрузите ранее сохранённый файл (поддерживаются оба формата: полный дамп и обычный бэкап колоды).
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button onClick={handleDownloadFullDump} className="py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
+                    Выгрузить всю информацию (JSON)
+                  </button>
+                  <button onClick={handleCopyFullDump} className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-xl text-xs font-semibold">
+                    Скопировать JSON-данные
+                  </button>
+                </div>
+
+                <label className="block w-full py-2.5 px-3 bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 rounded-xl text-xs font-semibold text-center cursor-pointer">
+                  Загрузить файл с информацией (JSON)
+                  <input type="file" accept="application/json,.json" onChange={handleImportJsonFile} className="hidden" />
+                </label>
+
+                {exportPreview && (
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">Содержимое выгрузки:</label>
+                    <textarea
+                      readOnly
+                      rows={6}
+                      value={exportPreview}
+                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono text-slate-300"
+                    />
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-slate-800">
+                  <button onClick={handleClearAll} className="w-full py-2.5 bg-red-950 hover:bg-red-900 border border-red-800 text-red-200 rounded-xl text-xs font-semibold">
+                    Удалить все слова разом
+                  </button>
+                </div>
               </div>
             )}
           </main>
