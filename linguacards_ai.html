@@ -246,54 +246,205 @@
       });
     });
 
-    // Шаблоны простых бытовых и повседневных предложений
+    const cleanEnglishSlot = (rawWord, stripArticles = false) => {
+      let w = (rawWord || '').trim().replace(/\s+/g, ' ');
+      if (stripArticles) {
+        w = w.replace(/^(a|an|the|some)\s+/i, '').trim();
+      }
+      return w;
+    };
+
+    const polishSentence = (str) => {
+      let s = (str || '')
+        .replace(/\s+([.,!?;:])/g, '$1')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (s) s = s.charAt(0).toUpperCase() + s.slice(1);
+      if (s && !/[.!?]$/.test(s)) s += '.';
+      return s;
+    };
+
+    const getShortRu = (card) => {
+      const raw = (card?.russian || '').split(',')[0].split('/')[0].split('(')[0].trim();
+      return raw ? raw.charAt(0).toLowerCase() + raw.slice(1) : 'это';
+    };
+
+    const pickSingleVerbForm = (formStr, slotType = 'v2') => {
+      const first = (formStr || '').split('/')[0].trim();
+      if (first.toLowerCase() === 'was' && slotType === 'v2') return 'was';
+      return first;
+    };
+
+    // Шаблоны бытовых предложений (с поддержкой вставки дополнительного слова из колоды)
     const VERB_SENTENCE_TEMPLATES = [
-      { en: (v1, v2, v3) => `I usually ${v1} every morning before work.`, ru: (r) => `Я обычно делаю это («${r}») каждое утро перед работой.` },
-      { en: (v1, v2, v3) => `Yesterday I ${v2} at home in the evening.`, ru: (r) => `Вчера вечером я дома («${r}»).` },
-      { en: (v1, v2, v3) => `Can you ${v1} this for me, please?`, ru: (r) => `Можешь сделать это («${r}») для меня, пожалуйста?` },
-      { en: (v1, v2, v3) => `I have already ${v3} today.`, ru: (r) => `Я уже сделал это («${r}») сегодня.` },
-      { en: (v1, v2, v3) => `Don't forget to ${v1} before you leave!`, ru: (r) => `Не забудь («${r}») перед уходом!` },
-      { en: (v1, v2, v3) => `We often ${v1} together on weekends.`, ru: (r) => `Мы часто делаем это («${r}») вместе по выходным.` },
-      { en: (v1, v2, v3) => `I need to ${v1} right now.`, ru: (r) => `Мне нужно («${r}») прямо сейчас.` },
-      { en: (v1, v2, v3) => `She ${v2} yesterday and felt much better.`, ru: (r) => `Вчера она («${r}») и почувствовала себя гораздо лучше.` }
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `I usually ${v1} in the morning and check ${cleanEnglishSlot(extraEn, true)} before work.`
+            : `I usually ${v1} in the morning before work.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Я обычно делаю это («${r1}») утром и проверяю «${r2}» перед работой.`
+            : `Я обычно делаю это («${r1}») каждое утро перед работой.`
+      },
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `Yesterday evening I ${v2} at home and talked about ${cleanEnglishSlot(extraEn, true)}.`
+            : `Yesterday evening I ${v2} at home.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Вчера вечером я дома («${r1}») и поговорил про «${r2}».`
+            : `Вчера вечером я дома («${r1}»).`
+      },
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `Can you ${v1} this and pass me ${cleanEnglishSlot(extraEn, false)}, please?`
+            : `Can you ${v1} this for me, please?`,
+        ru: (r1, r2) =>
+          r2
+            ? `Можешь сделать это («${r1}») и передать мне «${r2}», пожалуйста?`
+            : `Можешь сделать это («${r1}») для меня, пожалуйста?`
+      },
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `I have already ${v3} today and put ${cleanEnglishSlot(extraEn, true)} on the table.`
+            : `I have already ${v3} today.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Я уже сделал это («${r1}») сегодня и положил «${r2}» на стол.`
+            : `Я уже сделал это («${r1}») сегодня.`
+      },
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `Don't forget to ${v1} and take ${cleanEnglishSlot(extraEn, true)} before you leave.`
+            : `Don't forget to ${v1} before you leave.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Не забудь сделать это («${r1}») и взять «${r2}» перед выходом.`
+            : `Не забудь сделать это («${r1}») перед уходом.`
+      },
+      {
+        en: (v1, v2, v3, extraEn) =>
+          extraEn
+            ? `We often ${v1} on weekends and enjoy ${cleanEnglishSlot(extraEn, true)} together.`
+            : `We often ${v1} together on weekends.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Мы часто делаем это («${r1}») по выходным и вместе радуемся «${r2}».`
+            : `Мы часто делаем это («${r1}») вместе по выходным.`
+      }
     ];
 
     const GENERAL_SENTENCE_TEMPLATES = [
-      { en: (w) => `We talk about ${w} almost every day at home.`, ru: (r) => `Мы говорим про «${r}» почти каждый день дома.` },
-      { en: (w) => `Do you remember that ${w} from yesterday?`, ru: (r) => `Ты помнишь то «${r}» со вчерашнего дня?` },
-      { en: (w) => `I saw ${w} on my way to the store this morning.`, ru: (r) => `Я видел «${r}» по дороге в магазин сегодня утром.` },
-      { en: (w) => `My friend told me about ${w} over coffee.`, ru: (r) => `Мой друг рассказал мне про «${r}» за чашкой кофе.` },
-      { en: (w) => `It is very important in everyday life: ${w}.`, ru: (r) => `Это очень важно в повседневной жизни: «${r}».` },
-      { en: (w) => `I wrote down the word "${w}" in my notebook.`, ru: (r) => `Я записал слово «${r}» в свой блокнот.` },
-      { en: (w) => `Let's think about ${w} after dinner.`, ru: (r) => `Давай подумаем про «${r}» после ужина.` },
-      { en: (w) => `Everything feels better with ${w}.`, ru: (r) => `Всё ощущается лучше, когда есть «${r}».` },
-      { en: (w) => `I always notice ${w} when I walk outside.`, ru: (r) => `Я всегда замечаю «${r}», когда гуляю на улице.` },
-      { en: (w) => `That reminds me of ${w} at our house.`, ru: (r) => `Это напоминает мне про «${r}» у нас дома.` }
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `We often talk about ${cleanEnglishSlot(w, true)} and ${cleanEnglishSlot(extraEn, true)} at home.`
+            : `We talk about ${cleanEnglishSlot(w, true)} almost every day at home.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Мы часто говорим дома про «${r1}» и «${r2}».`
+            : `Мы говорим про «${r1}» почти каждый день дома.`
+      },
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `I noticed ${cleanEnglishSlot(w, true)} and ${cleanEnglishSlot(extraEn, true)} on my way to the store.`
+            : `I saw ${cleanEnglishSlot(w, true)} on my way to the store this morning.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Я заметил «${r1}» и «${r2}» по дороге в магазин.`
+            : `Я видел «${r1}» по дороге в магазин сегодня утром.`
+      },
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `My friend mentioned ${cleanEnglishSlot(w, true)} and ${cleanEnglishSlot(extraEn, true)} over coffee.`
+            : `My friend told me about ${cleanEnglishSlot(w, true)} over coffee.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Друг упомянул «${r1}» и «${r2}» за чашкой кофе.`
+            : `Мой друг рассказал мне про «${r1}» за чашкой кофе.`
+      },
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `Let's keep ${cleanEnglishSlot(w, true)} and ${cleanEnglishSlot(extraEn, true)} in mind for tomorrow.`
+            : `Let's think about ${cleanEnglishSlot(w, true)} after dinner.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Давай учтём «${r1}» и «${r2}» на завтра.`
+            : `Давай подумаем про «${r1}» после ужина.`
+      },
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `I wrote down ${cleanEnglishSlot(w, true)} and ${cleanEnglishSlot(extraEn, true)} in my notebook today.`
+            : `I wrote ${cleanEnglishSlot(w, true)} in my notebook today.`,
+        ru: (r1, r2) =>
+          r2
+            ? `Я записал сегодня в блокнот «${r1}» и «${r2}».`
+            : `Я записал «${r1}» в свой блокнот сегодня.`
+      },
+      {
+        en: (w, extraEn) =>
+          extraEn
+            ? `Do you need ${cleanEnglishSlot(w, true)} or ${cleanEnglishSlot(extraEn, true)} right now?`
+            : `Do you need ${cleanEnglishSlot(w, true)} right now?`,
+        ru: (r1, r2) =>
+          r2
+            ? `Тебе сейчас нужно «${r1}» или «${r2}»?`
+            : `Тебе сейчас нужно «${r1}»?`
+      }
     ];
 
-    const generateDailySentence = (card, seed = 0) => {
-      if (!card) return { en: '', ru: '', targetWord: '' };
+    const getCardDisplayWord = (card) => {
+      if (!card) return '';
+      if (card.formsDetails) return card.formsDetails.f1.word;
+      return (card.english || '').split('—')[0].trim();
+    };
+
+    const generateDailySentence = (card, seed = 0, poolCards = []) => {
+      if (!card) return { en: '', ru: '', targetWord: '', extraWord: '' };
+
+      // Подбираем одно дополнительное слово из других карточек колоды
+      const otherCards = poolCards.filter(c => c.id !== card.id);
+      let extraCard = null;
+      let extraEn = '';
+      let extraRu = '';
+      if (otherCards.length > 0) {
+        extraCard = otherCards[(seed + 3) % otherCards.length];
+        extraEn = getCardDisplayWord(extraCard);
+        extraRu = getShortRu(extraCard);
+      }
+
+      const r1 = getShortRu(card);
+
       if (card.formsDetails) {
         const idx = seed % VERB_SENTENCE_TEMPLATES.length;
         const tpl = VERB_SENTENCE_TEMPLATES[idx];
-        const v1 = card.formsDetails.f1.word;
-        const v2 = card.formsDetails.f2.word.split('/')[0].trim();
-        const v3 = card.formsDetails.f3.word.split('/')[0].trim();
-        const shortRu = (card.russian || '').split(',')[0].split('/')[0].trim();
+        const v1 = pickSingleVerbForm(card.formsDetails.f1.word, 'v1');
+        const v2 = pickSingleVerbForm(card.formsDetails.f2.word, 'v2');
+        const v3 = pickSingleVerbForm(card.formsDetails.f3.word, 'v3');
         return {
-          en: tpl.en(v1, v2, v3),
-          ru: tpl.ru(shortRu),
-          targetWord: `${v1} — ${v2} — ${v3}`
+          en: polishSentence(tpl.en(v1, v2, v3, extraEn)),
+          ru: polishSentence(tpl.ru(r1, extraCard ? extraRu : '')),
+          targetWord: `${card.formsDetails.f1.word} — ${card.formsDetails.f2.word} — ${card.formsDetails.f3.word}`,
+          extraWord: extraEn ? `${extraEn} (${extraCard.russian})` : ''
         };
       } else {
         const idx = seed % GENERAL_SENTENCE_TEMPLATES.length;
         const tpl = GENERAL_SENTENCE_TEMPLATES[idx];
         const w = card.english.trim();
-        const shortRu = (card.russian || '').split(',')[0].split('/')[0].trim();
         return {
-          en: tpl.en(w.toLowerCase()),
-          ru: tpl.ru(shortRu),
-          targetWord: w
+          en: polishSentence(tpl.en(w.toLowerCase(), extraEn)),
+          ru: polishSentence(tpl.ru(r1, extraCard ? extraRu : '')),
+          targetWord: w,
+          extraWord: extraEn ? `${extraEn} (${extraCard.russian})` : ''
         };
       }
     };
@@ -370,7 +521,6 @@
       const [currentCardIndex, setCurrentCardIndex] = useState(0);
       const [isFlipped, setIsFlipped] = useState(false);
 
-      // Состояния для вкладки «Фразы» (бытовые предложения)
       const [sentenceIndex, setSentenceIndex] = useState(0);
       const [sentenceSeed, setSentenceSeed] = useState(0);
       const [isSentenceFlipped, setIsSentenceFlipped] = useState(false);
@@ -503,8 +653,8 @@
       }, [activeLearningCards, sentenceIndex]);
 
       const currentSentenceData = useMemo(() => {
-        return generateDailySentence(currentSentenceCard, sentenceSeed);
-      }, [currentSentenceCard, sentenceSeed]);
+        return generateDailySentence(currentSentenceCard, sentenceSeed, activeLearningCards);
+      }, [currentSentenceCard, sentenceSeed, activeLearningCards]);
 
       const handleNextSentenceWord = () => {
         if (activeLearningCards.length === 0) return;
@@ -1067,7 +1217,6 @@
                       <div onClick={() => setIsSentenceFlipped(!isSentenceFlipped)} className="w-full h-80 sm:h-96 perspective-1000 cursor-pointer group select-none">
                         <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isSentenceFlipped ? 'rotate-y-180' : ''}`}>
                           
-                          {/* Лицевая сторона: простое бытовое предложение на английском */}
                           <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950/70 border border-indigo-500/30 p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-2xl">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-950/80 px-3 py-1 rounded-full">Бытовая фраза</span>
@@ -1075,12 +1224,19 @@
                                 <Icon name="volume-2" className="w-5 h-5" />
                               </button>
                             </div>
-                            <div className="my-auto text-center px-2 space-y-4">
-                              <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                            <div className="my-auto text-center px-2 space-y-3">
+                              <h2 className="text-lg sm:text-2xl font-bold text-white leading-snug">
                                 {currentSentenceData.en}
                               </h2>
-                              <div className="inline-block px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-700/60 text-xs text-slate-300">
-                                Слово: <strong className="text-blue-400">{currentSentenceData.targetWord}</strong>
+                              <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                                <span className="px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-700/60 text-[11px] text-slate-300">
+                                  Основное: <strong className="text-blue-400">{currentSentenceData.targetWord}</strong>
+                                </span>
+                                {currentSentenceData.extraWord && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-emerald-950/50 border border-emerald-800/50 text-[11px] text-emerald-300">
+                                    + {currentSentenceData.extraWord}
+                                  </span>
+                                )}
                               </div>
                             </div>
                             <div className="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
@@ -1088,7 +1244,6 @@
                             </div>
                           </div>
 
-                          {/* Обратная сторона: перевод предложения и детали слова */}
                           <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/70 border border-emerald-500/30 p-6 sm:p-8 flex flex-col justify-between rotate-y-180 backface-hidden shadow-2xl">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 px-3 py-1 rounded-full">Перевод</span>
@@ -1097,7 +1252,7 @@
                               </button>
                             </div>
                             <div className="my-auto text-center px-2 space-y-4">
-                              <h2 className="text-lg sm:text-xl font-bold text-white leading-snug">
+                              <h2 className="text-base sm:text-xl font-bold text-white leading-snug">
                                 {currentSentenceData.ru}
                               </h2>
                               <div className="pt-3 border-t border-slate-800/80">
