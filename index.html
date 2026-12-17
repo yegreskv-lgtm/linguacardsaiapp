@@ -95,6 +95,8 @@
         case 'folder': return <svg {...iconProps}><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>;
         case 'check-check': return <svg {...iconProps}><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>;
         case 'trash-2': return <svg {...iconProps}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>;
+        case 'message-square': return <svg {...iconProps}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+        case 'refresh-cw': return <svg {...iconProps}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>;
         default: return null;
       }
     };
@@ -244,6 +246,58 @@
       });
     });
 
+    // Шаблоны простых бытовых и повседневных предложений
+    const VERB_SENTENCE_TEMPLATES = [
+      { en: (v1, v2, v3) => `I usually ${v1} every morning before work.`, ru: (r) => `Я обычно делаю это («${r}») каждое утро перед работой.` },
+      { en: (v1, v2, v3) => `Yesterday I ${v2} at home in the evening.`, ru: (r) => `Вчера вечером я дома («${r}»).` },
+      { en: (v1, v2, v3) => `Can you ${v1} this for me, please?`, ru: (r) => `Можешь сделать это («${r}») для меня, пожалуйста?` },
+      { en: (v1, v2, v3) => `I have already ${v3} today.`, ru: (r) => `Я уже сделал это («${r}») сегодня.` },
+      { en: (v1, v2, v3) => `Don't forget to ${v1} before you leave!`, ru: (r) => `Не забудь («${r}») перед уходом!` },
+      { en: (v1, v2, v3) => `We often ${v1} together on weekends.`, ru: (r) => `Мы часто делаем это («${r}») вместе по выходным.` },
+      { en: (v1, v2, v3) => `I need to ${v1} right now.`, ru: (r) => `Мне нужно («${r}») прямо сейчас.` },
+      { en: (v1, v2, v3) => `She ${v2} yesterday and felt much better.`, ru: (r) => `Вчера она («${r}») и почувствовала себя гораздо лучше.` }
+    ];
+
+    const GENERAL_SENTENCE_TEMPLATES = [
+      { en: (w) => `We talk about ${w} almost every day at home.`, ru: (r) => `Мы говорим про «${r}» почти каждый день дома.` },
+      { en: (w) => `Do you remember that ${w} from yesterday?`, ru: (r) => `Ты помнишь то «${r}» со вчерашнего дня?` },
+      { en: (w) => `I saw ${w} on my way to the store this morning.`, ru: (r) => `Я видел «${r}» по дороге в магазин сегодня утром.` },
+      { en: (w) => `My friend told me about ${w} over coffee.`, ru: (r) => `Мой друг рассказал мне про «${r}» за чашкой кофе.` },
+      { en: (w) => `It is very important in everyday life: ${w}.`, ru: (r) => `Это очень важно в повседневной жизни: «${r}».` },
+      { en: (w) => `I wrote down the word "${w}" in my notebook.`, ru: (r) => `Я записал слово «${r}» в свой блокнот.` },
+      { en: (w) => `Let's think about ${w} after dinner.`, ru: (r) => `Давай подумаем про «${r}» после ужина.` },
+      { en: (w) => `Everything feels better with ${w}.`, ru: (r) => `Всё ощущается лучше, когда есть «${r}».` },
+      { en: (w) => `I always notice ${w} when I walk outside.`, ru: (r) => `Я всегда замечаю «${r}», когда гуляю на улице.` },
+      { en: (w) => `That reminds me of ${w} at our house.`, ru: (r) => `Это напоминает мне про «${r}» у нас дома.` }
+    ];
+
+    const generateDailySentence = (card, seed = 0) => {
+      if (!card) return { en: '', ru: '', targetWord: '' };
+      if (card.formsDetails) {
+        const idx = seed % VERB_SENTENCE_TEMPLATES.length;
+        const tpl = VERB_SENTENCE_TEMPLATES[idx];
+        const v1 = card.formsDetails.f1.word;
+        const v2 = card.formsDetails.f2.word.split('/')[0].trim();
+        const v3 = card.formsDetails.f3.word.split('/')[0].trim();
+        const shortRu = (card.russian || '').split(',')[0].split('/')[0].trim();
+        return {
+          en: tpl.en(v1, v2, v3),
+          ru: tpl.ru(shortRu),
+          targetWord: `${v1} — ${v2} — ${v3}`
+        };
+      } else {
+        const idx = seed % GENERAL_SENTENCE_TEMPLATES.length;
+        const tpl = GENERAL_SENTENCE_TEMPLATES[idx];
+        const w = card.english.trim();
+        const shortRu = (card.russian || '').split(',')[0].split('/')[0].trim();
+        return {
+          en: tpl.en(w.toLowerCase()),
+          ru: tpl.ru(shortRu),
+          targetWord: w
+        };
+      }
+    };
+
     const validateAndFixCard = (card) => {
       let cleaned = { ...card };
       const rawEng = (cleaned.english || '').split('—')[0].trim().toLowerCase();
@@ -315,6 +369,11 @@
       const [sessionQueue, setSessionQueue] = useState([]);
       const [currentCardIndex, setCurrentCardIndex] = useState(0);
       const [isFlipped, setIsFlipped] = useState(false);
+
+      // Состояния для вкладки «Фразы» (бытовые предложения)
+      const [sentenceIndex, setSentenceIndex] = useState(0);
+      const [sentenceSeed, setSentenceSeed] = useState(0);
+      const [isSentenceFlipped, setIsSentenceFlipped] = useState(false);
 
       const [activeTab, setActiveTab] = useState('study');
       const [newWordInput, setNewWordInput] = useState('');
@@ -427,11 +486,37 @@
         showToast('Список всех слов скопирован в буфер обмена! 📋', 'success');
       };
 
+      const activeLearningCards = useMemo(() => {
+        const masteredIds = new Set(masteredCards.map(m => m.id));
+        return deck.filter(c => !masteredIds.has(c.id));
+      }, [deck, masteredCards]);
+
       const currentCard = useMemo(() => {
         if (sessionQueue.length === 0) return null;
         const cardId = sessionQueue[currentCardIndex] || sessionQueue[0];
         return deck.find(c => c.id === cardId) || null;
       }, [sessionQueue, currentCardIndex, deck]);
+
+      const currentSentenceCard = useMemo(() => {
+        if (activeLearningCards.length === 0) return null;
+        return activeLearningCards[sentenceIndex % activeLearningCards.length];
+      }, [activeLearningCards, sentenceIndex]);
+
+      const currentSentenceData = useMemo(() => {
+        return generateDailySentence(currentSentenceCard, sentenceSeed);
+      }, [currentSentenceCard, sentenceSeed]);
+
+      const handleNextSentenceWord = () => {
+        if (activeLearningCards.length === 0) return;
+        setIsSentenceFlipped(false);
+        setSentenceIndex(prev => (prev + 1) % activeLearningCards.length);
+        setSentenceSeed(prev => prev + 1);
+      };
+
+      const handleRegenerateSentence = () => {
+        setIsSentenceFlipped(false);
+        setSentenceSeed(prev => prev + 1);
+      };
 
       const processInputLine = (rawInput, existingDeck = deck) => {
         let line = rawInput.replace(/\u00A0/g, ' ').trim();
@@ -817,7 +902,7 @@
             </div>
           </header>
 
-          {activeTab !== 'settings' && activeTab !== 'manual' && activeTab !== 'verbs' && (
+          {activeTab !== 'settings' && activeTab !== 'manual' && activeTab !== 'verbs' && activeTab !== 'sentences' && (
             <div className="bg-slate-900/40 border-b border-slate-800/60 py-3 px-4 sm:px-6">
               <div className="max-w-3xl mx-auto flex flex-col gap-3">
                 <form onSubmit={handleAddWordAutomatic} className="flex flex-col sm:flex-row gap-2.5">
@@ -948,6 +1033,94 @@
                         <button onClick={handleSkip} className="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center"><span>Пропустить</span></button>
                         <button onClick={handleDone} className="p-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-semibold flex flex-col items-center"><span>Готово</span></button>
                         <button onClick={() => handleMastered(currentCard)} className="p-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-semibold flex flex-col items-center"><span>Выучил</span></button>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+
+            {activeTab === 'sentences' && (
+              <div className="flex flex-col items-center justify-center max-w-lg mx-auto w-full py-2">
+                <div className="w-full flex items-center justify-between mb-4 px-2">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+                    Фраза {activeLearningCards.length > 0 ? (sentenceIndex % activeLearningCards.length) + 1 : 0} из <strong className="text-blue-400">{activeLearningCards.length}</strong>
+                  </span>
+                  {activeLearningCards.length > 0 && (
+                    <button onClick={handleRegenerateSentence} className="text-xs text-indigo-300 hover:text-white flex items-center gap-1.5 bg-indigo-950/70 hover:bg-indigo-900 px-3 py-1.5 rounded-lg border border-indigo-800/60 transition-all">
+                      <Icon name="refresh-cw" className="w-3.5 h-3.5" /> Другое предложение
+                    </button>
+                  )}
+                </div>
+
+                {activeLearningCards.length === 0 ? (
+                  <div className="w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-8 text-center shadow-xl my-8">
+                    <div className="w-16 h-16 bg-indigo-500/10 text-indigo-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-indigo-500/20">
+                      <Icon name="message-square" className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-100 mb-2">Нет активных слов для предложений</h3>
+                    <p className="text-xs text-slate-400">Добавьте новые слова или верните карточки из раздела «Выучено».</p>
+                  </div>
+                ) : (
+                  currentSentenceCard && (
+                    <div className="w-full flex flex-col items-center">
+                      <div onClick={() => setIsSentenceFlipped(!isSentenceFlipped)} className="w-full h-80 sm:h-96 perspective-1000 cursor-pointer group select-none">
+                        <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isSentenceFlipped ? 'rotate-y-180' : ''}`}>
+                          
+                          {/* Лицевая сторона: простое бытовое предложение на английском */}
+                          <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950/70 border border-indigo-500/30 p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-2xl">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-950/80 px-3 py-1 rounded-full">Бытовая фраза</span>
+                              <button onClick={(e) => { e.stopPropagation(); handleSpeak(currentSentenceData.en); }} className="p-2.5 rounded-full bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/40 transition-all border border-indigo-500/30">
+                                <Icon name="volume-2" className="w-5 h-5" />
+                              </button>
+                            </div>
+                            <div className="my-auto text-center px-2 space-y-4">
+                              <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                                {currentSentenceData.en}
+                              </h2>
+                              <div className="inline-block px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-700/60 text-xs text-slate-300">
+                                Слово: <strong className="text-blue-400">{currentSentenceData.targetWord}</strong>
+                              </div>
+                            </div>
+                            <div className="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
+                              <Icon name="mouse-pointer-click" className="w-3.5 h-3.5" /> Нажмите для перевода
+                            </div>
+                          </div>
+
+                          {/* Обратная сторона: перевод предложения и детали слова */}
+                          <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/70 border border-emerald-500/30 p-6 sm:p-8 flex flex-col justify-between rotate-y-180 backface-hidden shadow-2xl">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 px-3 py-1 rounded-full">Перевод</span>
+                              <button onClick={(e) => { e.stopPropagation(); handleSpeak(currentSentenceData.en); }} className="p-2.5 rounded-full bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/40 transition-all border border-emerald-500/30">
+                                <Icon name="volume-2" className="w-5 h-5" />
+                              </button>
+                            </div>
+                            <div className="my-auto text-center px-2 space-y-4">
+                              <h2 className="text-lg sm:text-xl font-bold text-white leading-snug">
+                                {currentSentenceData.ru}
+                              </h2>
+                              <div className="pt-3 border-t border-slate-800/80">
+                                <div className="text-sm font-bold text-emerald-400">{currentSentenceCard.english}</div>
+                                <div className="text-xs text-slate-300 mt-0.5">{currentSentenceCard.russian}</div>
+                                {!currentSentenceCard.formsDetails && currentSentenceCard.transcription && (
+                                  <div className="text-[11px] font-mono text-indigo-300 mt-1">{currentSentenceCard.transcription}</div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-center text-xs text-emerald-300/70">Нажмите обратно</div>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 w-full mt-6">
+                        <button onClick={handleRegenerateSentence} className="p-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700">
+                          <Icon name="refresh-cw" className="w-4 h-4 text-indigo-400" /> Новая фраза
+                        </button>
+                        <button onClick={handleNextSentenceWord} className="p-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-lg">
+                          <span>Следующее слово →</span>
+                        </button>
                       </div>
                     </div>
                   )
@@ -1174,9 +1347,12 @@
 
           </main>
 
-          <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around px-2 py-2 pb-safe shadow-2xl">
+          <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around px-1 py-2 pb-safe shadow-2xl">
             <button onClick={() => setActiveTab('study')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'study' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
               <Icon name="layers" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Учеба</span>
+            </button>
+            <button onClick={() => setActiveTab('sentences')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'sentences' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
+              <Icon name="message-square" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Фразы</span>
             </button>
             <button onClick={() => setActiveTab('deck')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'deck' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
               <Icon name="book-open" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Слова ({deck.length})</span>
@@ -1185,10 +1361,10 @@
               <Icon name="file-text" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Глаголы ({verbsOnlyDeck.length})</span>
             </button>
             <button onClick={() => setActiveTab('mastered')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'mastered' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="trophy" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Выучено ({masteredCards.length})</span>
+              <Icon name="trophy" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Выучено</span>
             </button>
             <button onClick={() => setActiveTab('settings')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'settings' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="settings" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Настройки</span>
+              <Icon name="settings" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Опции</span>
             </button>
           </nav>
 
