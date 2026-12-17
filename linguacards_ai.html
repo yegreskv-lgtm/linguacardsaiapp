@@ -1,924 +1,1266 @@
 <!DOCTYPE html>
-<html lang="ru" class="h-full bg-slate-900 text-slate-100">
+<html lang="ru" class="h-full bg-slate-950 text-slate-100">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#020617" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LinguaCards" />
-  <title>LinguaCards AI — Умный тренажер слов</title>
+  <title>LinguaCards AI — Тренажер слов, фраз и ситуаций</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0f6ff', 100: '#e0edff', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
-            }
-          },
-          animation: {
-            'bounce-short': 'bounceShort 0.5s ease-in-out',
-          },
-          keyframes: {
-            bounceShort: {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-6px)' }
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
     .perspective-1000 { perspective: 1000px; }
     .transform-style-3d { transform-style: preserve-3d; }
-    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
     .rotate-y-180 { transform: rotateY(180deg); }
-    .pt-safe { padding-top: max(env(safe-area-inset-top), 16px); }
-    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 16px); }
+    .pt-safe { padding-top: max(env(safe-area-inset-top), 14px); }
+    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 14px); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
-    ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.8); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.85); border-radius: 9999px; }
   </style>
 </head>
-<body class="h-full min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-brand-500 selection:text-white">
-
+<body class="h-full min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-blue-500 selection:text-white">
   <div id="root" class="flex-grow flex flex-col"></div>
 
-  <script type="text/babel" data-type="module">
-    const { useState, useEffect, useMemo } = React;
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
 
-    const Icon = ({ name, className = "w-4 h-4" }) => {
-      const iconProps = { xmlns: "http://www.w3.org/2000/svg", width: "24", height: "24", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className };
-      switch (name) {
-        case 'sparkles': return <svg {...iconProps}><path d="m12 3-1.9 5.8a2 2 0 0 1-1.28 1.28L3 12l5.8 1.9a2 2 0 0 1 1.28 1.28L12 21l1.9-5.8a2 2 0 0 1 1.28-1.28L21 12l-5.8-1.9a2 2 0 0 1-1.28-1.28Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>;
-        case 'settings': return <svg {...iconProps}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
-        case 'layers': return <svg {...iconProps}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 12.5-8.58 3.91a2 2 0 0 1-1.66 0L3.18 12.5"/><path d="m22 17.5-8.58 3.91a2 2 0 0 1-1.66 0L3.18 17.5"/></svg>;
-        case 'book-open': return <svg {...iconProps}><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>;
-        case 'trophy': return <svg {...iconProps}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>;
-        case 'plus-circle': return <svg {...iconProps}><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>;
-        case 'wand-2': return <svg {...iconProps}><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72z"/><path d="m14 7 3 3"/><path d="M5 6v1"/><path d="M19 17v1"/><path d="M10 2v1"/><path d="M7 8H6"/><path d="M21 12h-1"/></svg>;
-        case 'key': return <svg {...iconProps}><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>;
-        case 'shuffle': return <svg {...iconProps}><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.4c1.3 0 2.5.6 3.3 1.7l.8 1.1"/><path d="M14.4 14.2l.8 1.1c.8 1.1 2 1.7 3.3 1.7H22"/><path d="m18 18 4 4-4 4"/></svg>;
-        case 'help-circle': return <svg {...iconProps}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>;
-        case 'alert-circle': return <svg {...iconProps}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>;
-        case 'check-circle-2': return <svg {...iconProps}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>;
-        case 'rotate-ccw': return <svg {...iconProps}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
-        case 'party-popper': return <svg {...iconProps}><path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24 2.24"/><path d="M8 16 16 8"/><path d="m11 13 8 8"/></svg>;
-        case 'mouse-pointer-click': return <svg {...iconProps}><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></svg>;
-        case 'volume-2': return <svg {...iconProps}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>;
-        case 'x': return <svg {...iconProps}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
-        case 'list-plus': return <svg {...iconProps}><path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></svg>;
-        default: return null;
-      }
-    };
-
-    const INITIAL_CARDS = [
+    const INITIAL_WORDS = [
       {
-        id: "card-1",
-        english: "Serendipity",
-        russian: "Счастливая случайность",
-        transcription: "[ˌserənˈdɪpəti]",
+        id: 'w-1',
+        english: 'Serendipity',
+        russian: 'Счастливая случайность',
+        transcription: '[ˌserənˈdɪpəti]',
+        exampleEn: 'We found a quiet cafe by serendipity.',
+        exampleRu: 'Мы случайно нашли тихое кафе.',
         formsDetails: null,
         createdAt: Date.now() - 500000
+      },
+      {
+        id: 'w-2',
+        english: 'go — went — gone',
+        russian: 'идти, ехать',
+        transcription: null,
+        exampleEn: 'We go to the park every morning.',
+        exampleRu: 'Мы ходим в парк каждое утро.',
+        formsDetails: {
+          f1: { word: 'go', tr: '[ɡəʊ]' },
+          f2: { word: 'went', tr: '[went]' },
+          f3: { word: 'gone', tr: '[ɡɒn]' }
+        },
+        createdAt: Date.now() - 400000
+      }
+    ];
+
+    const INITIAL_PHRASES = [
+      {
+        id: 'p-1',
+        english: 'Could you help me find the station?',
+        russian: 'Не подскажете, как найти вокзал?',
+        transcription: '[kʊd juː help miː faɪnd ðə ˈsteɪʃn]',
+        exampleEn: 'Excuse me, could you help me find the station?',
+        exampleRu: 'Извините, не подскажете, как найти вокзал?',
+        formsDetails: null,
+        createdAt: Date.now() - 300000
+      }
+    ];
+
+    const SITUATIONS = [
+      {
+        id: 'travel',
+        title: 'Путешествия',
+        subtitle: 'Дорога, отель, билеты и ориентиры',
+        items: [
+          { en: 'Where is the bus stop?', ru: 'Где находится автобусная остановка?' },
+          { en: 'One ticket to the center, please.', ru: 'Один билет до центра, пожалуйста.' },
+          { en: 'Is there free Wi-Fi here?', ru: 'Здесь есть бесплатный Wi-Fi?' },
+          { en: 'We have a room reservation.', ru: 'У нас забронирован номер.' }
+        ]
+      },
+      {
+        id: 'food',
+        title: 'Питание и ресторан',
+        subtitle: 'Заказ еды, напитки и счёт',
+        items: [
+          { en: 'A table for two, please.', ru: 'Столик на двоих, пожалуйста.' },
+          { en: 'Can I see the menu, please?', ru: 'Можно посмотреть меню, пожалуйста?' },
+          { en: 'Still or sparkling water?', ru: 'Вода без газа или с газом?' },
+          { en: 'The bill, please.', ru: 'Счёт, пожалуйста.' }
+        ]
+      },
+      {
+        id: 'home',
+        title: 'Дом и квартира',
+        subtitle: 'Комнаты, быт и повседневные дела',
+        items: [
+          { en: 'The kitchen is next to the living room.', ru: 'Кухня рядом с гостиной.' },
+          { en: 'Please close the window.', ru: 'Пожалуйста, закрой окно.' },
+          { en: 'I make tea in the morning.', ru: 'Я завариваю чай по утрам.' },
+          { en: 'Our apartment is bright and warm.', ru: 'Наша квартира светлая и тёплая.' }
+        ]
       }
     ];
 
     const IRREGULAR_VERBS = {
-      "arise": { v1: "arise", v2: "arose", v3: "arisen", tr1: "[əˈraɪz]", tr2: "[əˈrəʊz]", tr3: "[əˈrɪzn]", ru: "подниматься" },
-      "awake": { v1: "awake", v2: "awoke", v3: "awoken", tr1: "[əˈweɪk]", tr2: "[əˈwəʊk]", tr3: "[əˈwəʊkən]", ru: "пробуждать, просыпаться" },
-      "be": { v1: "be", v2: "was/were", v3: "been", tr1: "[biː]", tr2: "[wɒz / wɜː]", tr3: "[biːn]", ru: "быть" },
-      "begin": { v1: "begin", v2: "began", v3: "begun", tr1: "[bɪˈɡɪn]", tr2: "[bɪˈɡæn]", tr3: "[bɪˈɡʌn]", ru: "начинать" },
-      "break": { v1: "break", v2: "broke", v3: "broken", tr1: "[breɪk]", tr2: "[brəʊk]", tr3: "[ˈbrəʊkən]", ru: "ломать" },
-      "bring": { v1: "bring", v2: "brought", v3: "brought", tr1: "[brɪŋ]", tr2: "[brɔːt]", tr3: "[brɔːt]", ru: "приносить" },
-      "buy": { v1: "buy", v2: "bought", v3: "bought", tr1: "[baɪ]", tr2: "[bɔːt]", tr3: "[bɔːt]", ru: "покупать" },
-      "come": { v1: "come", v2: "came", v3: "come", tr1: "[kʌm]", tr2: "[keɪm]", tr3: "[kʌm]", ru: "приходить" },
-      "do": { v1: "do", v2: "did", v3: "done", tr1: "[duː]", tr2: "[dɪd]", tr3: "[dʌn]", ru: "делать" },
-      "draw": { v1: "draw", v2: "drew", v3: "drawn", tr1: "[drɔː]", tr2: "[druː]", tr3: "[drɔːn]", ru: "рисовать" },
-      "drink": { v1: "drink", v2: "drank", v3: "drunk", tr1: "[drɪŋk]", tr2: "[dræŋk]", tr3: "[drʌŋk]", ru: "пить" },
-      "drive": { v1: "drive", v2: "drove", v3: "driven", tr1: "[draɪv]", tr2: "[drəʊv]", tr3: "[ˈdrɪvn]", ru: "водить автомобиль" },
-      "eat": { v1: "eat", v2: "ate", v3: "eaten", tr1: "[iːt]", tr2: "[et]", tr3: "[ˈiːtn]", ru: "есть" },
-      "fall": { v1: "fall", v2: "fell", v3: "fallen", tr1: "[fɔːl]", tr2: "[fel]", tr3: "[ˈfɔːlən]", ru: "падать" },
-      "find": { v1: "find", v2: "found", v3: "found", tr1: "[faɪnd]", tr2: "[faʊnd]", tr3: "[faʊnd]", ru: "находить" },
-      "fly": { v1: "fly", v2: "flew", v3: "flown", tr1: "[flaɪ]", tr2: "[fluː]", tr3: "[fləʊn]", ru: "летать" },
-      "forget": { v1: "forget", v2: "forgot", v3: "forgotten", tr1: "[fərˈɡet]", tr2: "[fərˈɡɒt]", tr3: "[fərˈɡɒtn]", ru: "забывать" },
-      "get": { v1: "get", v2: "got", v3: "got/gotten", tr1: "[ɡet]", tr2: "[ɡɒt]", tr3: "[ɡɒt / ˈɡɒtn]", ru: "получать" },
-      "give": { v1: "give", v2: "gave", v3: "given", tr1: "[ɡɪv]", tr2: "[ɡeɪv]", tr3: "[ˈɡɪvn]", ru: "давать" },
-      "go": { v1: "go", v2: "went", v3: "gone", tr1: "[ɡəʊ]", tr2: "[went]", tr3: "[ɡɒn]", ru: "идти, ехать" },
-      "have": { v1: "have", v2: "had", v3: "had", tr1: "[hæv]", tr2: "[hæd]", tr3: "[hæd]", ru: "иметь" },
-      "know": { v1: "know", v2: "knew", v3: "known", tr1: "[nəʊ]", tr2: "[njuː]", tr3: "[nəʊn]", ru: "знать" },
-      "make": { v1: "make", v2: "made", v3: "made", tr1: "[meɪk]", tr2: "[meɪd]", tr3: "[meɪd]", ru: "делать, создавать" },
-      "meet": { v1: "meet", v2: "met", v3: "met", tr1: "[miːt]", tr2: "[met]", tr3: "[met]", ru: "встречать" },
-      "read": { v1: "read", v2: "read", v3: "read", tr1: "[riːd]", tr2: "[red]", tr3: "[red]", ru: "читать" },
-      "run": { v1: "run", v2: "ran", v3: "run", tr1: "[rʌn]", tr2: "[ræn]", tr3: "[rʌn]", ru: "бежать" },
-      "say": { v1: "say", v2: "said", v3: "said", tr1: "[seɪ]", tr2: "[sed]", tr3: "[sed]", ru: "говорить, сказать" },
-      "see": { v1: "see", v2: "saw", v3: "seen", tr1: "[siː]", tr2: "[sɔː]", tr3: "[siːn]", ru: "видеть" },
-      "sing": { v1: "sing", v2: "sang", v3: "sung", tr1: "[sɪŋ]", tr2: "[sæŋ]", tr3: "[sʌŋ]", ru: "петь" },
-      "sit": { v1: "sit", v2: "sat", v3: "sat", tr1: "[sɪt]", tr2: "[sæt]", tr3: "[sæt]", ru: "сидеть" },
-      "speak": { v1: "speak", v2: "spoke", v3: "spoken", tr1: "[spiːk]", tr2: "[spəʊk]", tr3: "[ˈspəʊkən]", ru: "говорить" },
-      "sting": { v1: "sting", v2: "stung", v3: "stung", tr1: "[stɪŋ]", tr2: "[stʌŋ]", tr3: "[stʌŋ]", ru: "жалить" },
-      "stink": { v1: "stink", v2: "stank", v3: "stunk", tr1: "[stɪŋk]", tr2: "[stæŋk]", tr3: "[stʌŋk]", ru: "вонять" },
-      "strike": { v1: "strike", v2: "struck", v3: "struck", tr1: "[straɪk]", tr2: "[strʌk]", tr3: "[strʌk]", ru: "бастовать, ударять" },
-      "swear": { v1: "swear", v2: "swore", v3: "sworn", tr1: "[sweə]", tr2: "[swɔː]", tr3: "[swɔːn]", ru: "клясться, ругаться" },
-      "sweep": { v1: "sweep", v2: "swept", v3: "swept", tr1: "[swiːp]", tr2: "[swept]", tr3: "[swept]", ru: "подметать" },
-      "swell": { v1: "swell", v2: "swelled", v3: "swollen", tr1: "[swel]", tr2: "[sweld]", tr3: "[ˈswəʊlən]", ru: "опухать" },
-      "swim": { v1: "swim", v2: "swam", v3: "swum", tr1: "[swɪm]", tr2: "[swæm]", tr3: "[swʌm]", ru: "плавать" },
-      "take": { v1: "take", v2: "took", v3: "taken", tr1: "[teɪk]", tr2: "[tʊk]", tr3: "[ˈteɪkən]", ru: "брать" },
-      "teach": { v1: "teach", v2: "taught", v3: "taught", tr1: "[tiːtʃ]", tr2: "[tɔːt]", tr3: "[tɔːt]", ru: "учить" },
-      "tell": { v1: "tell", v2: "told", v3: "told", tr1: "[tel]", tr2: "[təʊld]", tr3: "[təʊld]", ru: "рассказывать" },
-      "think": { v1: "think", v2: "thought", v3: "thought", tr1: "[θɪŋk]", tr2: "[θɔːt]", tr3: "[θɔːt]", ru: "думать" },
-      "throw": { v1: "throw", v2: "threw", v3: "thrown", tr1: "[θrəʊ]", tr2: "[θruː]", tr3: "[θrəʊn]", ru: "бросать" },
-      "understand": { v1: "understand", v2: "understood", v3: "understood", tr1: "[ˌʌndərˈstænd]", tr2: "[ˌʌndərˈstʊd]", tr3: "[ˌʌndərˈstʊd]", ru: "понимать" },
-      "wake": { v1: "wake", v2: "woke", v3: "woken", tr1: "[weɪk]", tr2: "[wəʊk]", tr3: "[ˈwəʊkən]", ru: "просыпаться, будить" },
-      "wear": { v1: "wear", v2: "wore", v3: "worn", tr1: "[weə]", tr2: "[wɔː]", tr3: "[wɔːn]", ru: "носить одежду" },
-      "wind": { v1: "wind", v2: "wound", v3: "wound", tr1: "[waɪnd]", tr2: "[waʊnd]", tr3: "[waʊnd]", ru: "обматывать, изгибаться" },
-      "win": { v1: "win", v2: "won", v3: "won", tr1: "[wɪn]", tr2: "[wʌn]", tr3: "[wʌn]", ru: "побеждать" },
-      "write": { v1: "write", v2: "wrote", v3: "written", tr1: "[raɪt]", tr2: "[rəʊt]", tr3: "[ˈrɪtn]", ru: "писать" }
+      be: { v1: 'be', v2: 'was/were', v3: 'been', tr1: '[biː]', tr2: '[wɒz / wɜː]', tr3: '[biːn]', ru: 'быть' },
+      begin: { v1: 'begin', v2: 'began', v3: 'begun', tr1: '[bɪˈɡɪn]', tr2: '[bɪˈɡæn]', tr3: '[bɪˈɡʌn]', ru: 'начинать' },
+      break: { v1: 'break', v2: 'broke', v3: 'broken', tr1: '[breɪk]', tr2: '[brəʊk]', tr3: '[ˈbrəʊkən]', ru: 'ломать' },
+      bring: { v1: 'bring', v2: 'brought', v3: 'brought', tr1: '[brɪŋ]', tr2: '[brɔːt]', tr3: '[brɔːt]', ru: 'приносить' },
+      build: { v1: 'build', v2: 'built', v3: 'built', tr1: '[bɪld]', tr2: '[bɪlt]', tr3: '[bɪlt]', ru: 'строить' },
+      buy: { v1: 'buy', v2: 'bought', v3: 'bought', tr1: '[baɪ]', tr2: '[bɔːt]', tr3: '[bɔːt]', ru: 'покупать' },
+      come: { v1: 'come', v2: 'came', v3: 'come', tr1: '[kʌm]', tr2: '[keɪm]', tr3: '[kʌm]', ru: 'приходить' },
+      do: { v1: 'do', v2: 'did', v3: 'done', tr1: '[duː]', tr2: '[dɪd]', tr3: '[dʌn]', ru: 'делать' },
+      drink: { v1: 'drink', v2: 'drank', v3: 'drunk', tr1: '[drɪŋk]', tr2: '[dræŋk]', tr3: '[drʌŋk]', ru: 'пить' },
+      eat: { v1: 'eat', v2: 'ate', v3: 'eaten', tr1: '[iːt]', tr2: '[et]', tr3: '[ˈiːtn]', ru: 'есть' },
+      find: { v1: 'find', v2: 'found', v3: 'found', tr1: '[faɪnd]', tr2: '[faʊnd]', tr3: '[faʊnd]', ru: 'находить' },
+      get: { v1: 'get', v2: 'got', v3: 'got/gotten', tr1: '[ɡet]', tr2: '[ɡɒt]', tr3: '[ɡɒt / ˈɡɒtn]', ru: 'получать' },
+      give: { v1: 'give', v2: 'gave', v3: 'given', tr1: '[ɡɪv]', tr2: '[ɡeɪv]', tr3: '[ˈɡɪvn]', ru: 'давать' },
+      go: { v1: 'go', v2: 'went', v3: 'gone', tr1: '[ɡəʊ]', tr2: '[went]', tr3: '[ɡɒn]', ru: 'идти, ехать' },
+      have: { v1: 'have', v2: 'had', v3: 'had', tr1: '[hæv]', tr2: '[hæd]', tr3: '[hæd]', ru: 'иметь' },
+      know: { v1: 'know', v2: 'knew', v3: 'known', tr1: '[nəʊ]', tr2: '[njuː]', tr3: '[nəʊn]', ru: 'знать' },
+      learn: { v1: 'learn', v2: 'learnt/learned', v3: 'learnt/learned', tr1: '[lɜːn]', tr2: '[lɜːnt]', tr3: '[lɜːnt]', ru: 'учить, узнавать' },
+      leave: { v1: 'leave', v2: 'left', v3: 'left', tr1: '[liːv]', tr2: '[left]', tr3: '[left]', ru: 'покидать, оставлять' },
+      make: { v1: 'make', v2: 'made', v3: 'made', tr1: '[meɪk]', tr2: '[meɪd]', tr3: '[meɪd]', ru: 'делать, создавать' },
+      meet: { v1: 'meet', v2: 'met', v3: 'met', tr1: '[miːt]', tr2: '[met]', tr3: '[met]', ru: 'встречать' },
+      read: { v1: 'read', v2: 'read', v3: 'read', tr1: '[riːd]', tr2: '[red]', tr3: '[red]', ru: 'читать' },
+      say: { v1: 'say', v2: 'said', v3: 'said', tr1: '[seɪ]', tr2: '[sed]', tr3: '[sed]', ru: 'говорить, сказать' },
+      see: { v1: 'see', v2: 'saw', v3: 'seen', tr1: '[siː]', tr2: '[sɔː]', tr3: '[siːn]', ru: 'видеть' },
+      speak: { v1: 'speak', v2: 'spoke', v3: 'spoken', tr1: '[spiːk]', tr2: '[spəʊk]', tr3: '[ˈspəʊkən]', ru: 'говорить' },
+      spend: { v1: 'spend', v2: 'spent', v3: 'spent', tr1: '[spend]', tr2: '[spent]', tr3: '[spent]', ru: 'тратить, проводить время' },
+      take: { v1: 'take', v2: 'took', v3: 'taken', tr1: '[teɪk]', tr2: '[tʊk]', tr3: '[ˈteɪkən]', ru: 'брать' },
+      think: { v1: 'think', v2: 'thought', v3: 'thought', tr1: '[θɪŋk]', tr2: '[θɔːt]', tr3: '[θɔːt]', ru: 'думать' },
+      write: { v1: 'write', v2: 'wrote', v3: 'written', tr1: '[raɪt]', tr2: '[rəʊt]', tr3: '[ˈrɪtn]', ru: 'писать' }
     };
 
     const REVERSE_IRREGULAR = {};
-    Object.keys(IRREGULAR_VERBS).forEach(v1 => {
-      const data = IRREGULAR_VERBS[v1];
-      REVERSE_IRREGULAR[data.v1.toLowerCase()] = v1;
-      REVERSE_IRREGULAR[data.v2.toLowerCase()] = v1;
-      REVERSE_IRREGULAR[data.v3.toLowerCase()] = v1;
+    Object.keys(IRREGULAR_VERBS).forEach((v1) => {
+      const item = IRREGULAR_VERBS[v1];
+      REVERSE_IRREGULAR[item.v1.toLowerCase()] = v1;
+      item.v2.split('/').forEach((part) => { REVERSE_IRREGULAR[part.trim().toLowerCase()] = v1; });
+      item.v3.split('/').forEach((part) => { REVERSE_IRREGULAR[part.trim().toLowerCase()] = v1; });
     });
+
+    const SAMPLE_FRIENDS = [
+      { id: 'anna_k', name: 'Анна', wordsCount: 148, masteredCount: 82 },
+      { id: 'dmitry_m', name: 'Дмитрий', wordsCount: 96, masteredCount: 41 }
+    ];
+
+    function formatTranscription(text) {
+      const cleaned = (text || '').replace(/[^a-zA-Z']/g, '').trim();
+      if (!cleaned) return '[—]';
+      return `[${cleaned.toLowerCase()}]`;
+    }
+
+    function readStorageArray(key, fallback = []) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
     function App() {
       const [username, setUsername] = useState(() => localStorage.getItem('lingua_username') || 'Сергей');
+      const [deck, setDeck] = useState(() => readStorageArray('lingua_deck', INITIAL_WORDS));
+      const [phrases, setPhrases] = useState(() => readStorageArray('lingua_phrases', INITIAL_PHRASES));
+      const [masteredCards, setMasteredCards] = useState(() => readStorageArray('lingua_mastered', []));
+      const [friends, setFriends] = useState(() => readStorageArray('lingua_friends', SAMPLE_FRIENDS));
+      const [selectedFriend, setSelectedFriend] = useState(null);
 
-      const [deck, setDeck] = useState(() => {
-        const saved = localStorage.getItem('lingua_deck');
-        if (!saved) return INITIAL_CARDS;
-        try {
-          const parsed = JSON.parse(saved);
-          if (!Array.isArray(parsed)) return INITIAL_CARDS;
-          const seen = new Set();
-          return parsed.filter(card => {
-            const key = (card.formsDetails ? card.formsDetails.f1.word : card.english || '').toLowerCase().trim();
-            if (!key || seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          }).map(card => {
-            const cleanEng = (card.english || '').split('—')[0].trim().toLowerCase();
-            const verbBase = REVERSE_IRREGULAR[cleanEng] || cleanEng;
-            if (IRREGULAR_VERBS[verbBase]) {
-              const info = IRREGULAR_VERBS[verbBase];
-              return {
-                ...card,
-                english: `${info.v1} — ${info.v2} — ${info.v3}`,
-                russian: card.russian || info.ru,
-                transcription: null,
-                formsDetails: {
-                  f1: { word: info.v1, tr: info.tr1 },
-                  f2: { word: info.v2, tr: info.tr2 },
-                  f3: { word: info.v3, tr: info.tr3 }
-                }
-              };
-            }
-            return card;
-          });
-        } catch (e) {
-          return INITIAL_CARDS;
-        }
-      });
+      // Настройки открываются на самом первом экране при старте
+      const [activeTab, setActiveTab] = useState('settings');
+      const [modeScope, setModeScope] = useState('words'); // 'words' | 'phrases'
 
-      const [masteredCards, setMasteredCards] = useState(() => {
-        const saved = localStorage.getItem('lingua_mastered');
-        try {
-          const parsed = saved ? JSON.parse(saved) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      });
+      const [newWordInput, setNewWordInput] = useState('');
+      const [isAdding, setIsAdding] = useState(false);
+      const [searchTerm, setSearchTerm] = useState('');
+      const [toast, setToast] = useState(null);
 
-      const [duplicateModal, setDuplicateModal] = useState(null);
       const [sessionQueue, setSessionQueue] = useState([]);
       const [currentCardIndex, setCurrentCardIndex] = useState(0);
       const [isFlipped, setIsFlipped] = useState(false);
 
-      // Настройки на самом первом экране
-      const [activeTab, setActiveTab] = useState('settings');
-      const [newWordInput, setNewWordInput] = useState('');
-      const [isGenerating, setIsGenerating] = useState(false);
-      const [toast, setToast] = useState(null);
-      const [searchTerm, setSearchTerm] = useState('');
-
-      const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
+      const [isBulkOpen, setIsBulkOpen] = useState(false);
       const [bulkInput, setBulkInput] = useState('');
-      const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+      const [isBulkRunning, setIsBulkRunning] = useState(false);
+
       const [editingCard, setEditingCard] = useState(null);
-      const [textListBox, setTextListBox] = useState('');
+      const [duplicatePrompt, setDuplicatePrompt] = useState(null);
+      const [selectedTokenModal, setSelectedTokenModal] = useState(null);
+      const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
+      const [voices, setVoices] = useState([]);
+      const [selectedVoiceURI, setSelectedVoiceURI] = useState(() => localStorage.getItem('lingua_voice') || '');
+      const [speechStatus, setSpeechStatus] = useState('');
+      const [isListening, setIsListening] = useState(false);
+      const [friendInviteInput, setFriendInviteInput] = useState('');
+
+      const quickInputRef = useRef(null);
+
+      const showToast = (message, type = 'info') => {
+        setToast({ message, type });
+        window.clearTimeout(window.__linguaToastTimer);
+        window.__linguaToastTimer = window.setTimeout(() => setToast(null), 3500);
+      };
+
+      useEffect(() => {
+        localStorage.setItem('lingua_username', username);
+      }, [username]);
 
       useEffect(() => {
         localStorage.setItem('lingua_deck', JSON.stringify(deck));
       }, [deck]);
 
       useEffect(() => {
+        localStorage.setItem('lingua_phrases', JSON.stringify(phrases));
+      }, [phrases]);
+
+      useEffect(() => {
         localStorage.setItem('lingua_mastered', JSON.stringify(masteredCards));
       }, [masteredCards]);
 
-      const showToast = (message, type = 'info') => {
-        setToast({ message, type });
-        setTimeout(() => setToast(null), 4000);
-      };
+      useEffect(() => {
+        localStorage.setItem('lingua_friends', JSON.stringify(friends));
+      }, [friends]);
 
-      const handleRestoreAllMastered = () => {
-        if (masteredCards.length === 0) return;
-        setMasteredCards([]);
-        showToast('Все выученные слова возвращены в карточки! 🔄', 'success');
-      };
+      useEffect(() => {
+        if (selectedVoiceURI) localStorage.setItem('lingua_voice', selectedVoiceURI);
+      }, [selectedVoiceURI]);
+
+      useEffect(() => {
+        if (!('speechSynthesis' in window)) return;
+        const loadVoices = () => {
+          const list = window.speechSynthesis.getVoices() || [];
+          setVoices(list);
+          if (!selectedVoiceURI && list.length > 0) {
+            const enVoice = list.find((v) => /en/i.test(v.lang)) || list[0];
+            if (enVoice) setSelectedVoiceURI(enVoice.voiceURI);
+          }
+        };
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }, [selectedVoiceURI]);
+
+      useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const followId = params.get('follow') || params.get('invite');
+        if (followId) {
+          setFriends((prev) => {
+            if (prev.some((f) => f.id === followId)) return prev;
+            return [...prev, { id: followId, name: followId, wordsCount: 24, masteredCount: 5 }];
+          });
+          showToast(`Добавлен контакт по ссылке: ${followId}`, 'success');
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }, []);
+
+      const activeCollection = modeScope === 'phrases' ? phrases : deck;
+      const setActiveCollection = modeScope === 'phrases' ? setPhrases : setDeck;
+
+      useEffect(() => {
+        const masteredIds = new Set(masteredCards.map((m) => m.id));
+        const pool = activeCollection.filter((c) => !masteredIds.has(c.id));
+        setSessionQueue((prev) => {
+          const valid = new Set(pool.map((c) => c.id));
+          const kept = prev.filter((id) => valid.has(id));
+          if (kept.length > 0) return kept;
+          return pool.map((c) => c.id);
+        });
+        setCurrentCardIndex(0);
+        setIsFlipped(false);
+        setSpeechStatus('');
+      }, [activeCollection, masteredCards, modeScope]);
 
       const currentCard = useMemo(() => {
         if (sessionQueue.length === 0) return null;
-        const cardId = sessionQueue[currentCardIndex] || sessionQueue[0];
-        return deck.find(c => c.id === cardId) || null;
-      }, [sessionQueue, currentCardIndex, deck]);
+        const targetId = sessionQueue[currentCardIndex] || sessionQueue[0];
+        return activeCollection.find((c) => c.id === targetId) || null;
+      }, [sessionQueue, currentCardIndex, activeCollection]);
 
-      const formatTranscription = (w) => {
-        const cleaned = (w || '').replace(/[^a-zA-Z]/g, '');
-        if (!cleaned) return '[—]';
-        return `[${cleaned.toLowerCase()}]`;
+      const speakText = (text) => {
+        if (!('speechSynthesis' in window) || !text) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(String(text).replace(/—/g, ' '));
+        const chosen = voices.find((v) => v.voiceURI === selectedVoiceURI);
+        if (chosen) utterance.voice = chosen;
+        utterance.lang = chosen?.lang || 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
       };
 
-      const buildFullDump = () => {
-        const snapshot = {};
+      const checkPronunciation = (targetCard) => {
+        if (!targetCard) return;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          setSpeechStatus('Распознавание речи не поддерживается в этом браузере.');
+          return;
+        }
         try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            const raw = localStorage.getItem(k);
-            try {
-              snapshot[k] = JSON.parse(raw);
-            } catch {
-              snapshot[k] = raw;
+          const rec = new SpeechRecognition();
+          rec.lang = 'en-US';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          setIsListening(true);
+          setSpeechStatus('Слушаю произношение...');
+
+          rec.onresult = (event) => {
+            const spoken = (event.results?.[0]?.[0]?.transcript || '').toLowerCase().trim();
+            const expectedBase = (
+              targetCard.formsDetails ? targetCard.formsDetails.f1.word : targetCard.english
+            ).split('—')[0].toLowerCase().trim();
+
+            if (spoken && (spoken.includes(expectedBase) || expectedBase.includes(spoken))) {
+              setSpeechStatus(`Отлично! Распознано: "${spoken}"`);
+              setIsFlipped(true);
+            } else {
+              setSpeechStatus(`Сказано: "${spoken || '—'}". Ожидалось: "${expectedBase}"`);
             }
-          }
-        } catch {}
+          };
 
-        return {
-          exportedAt: new Date().toISOString(),
-          username,
-          deck,
-          masteredCards,
-          localStorageSnapshot: snapshot
-        };
-      };
+          rec.onerror = () => {
+            setSpeechStatus('Не удалось распознать речь. Проверьте доступ к микрофону.');
+          };
 
-      const handleExportFullJson = () => {
-        const dump = buildFullDump();
-        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `linguacards_full_${Date.now()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast(`Выгружено карточек: ${deck.length}`, 'success');
-      };
+          rec.onend = () => {
+            setIsListening(false);
+          };
 
-      const handleImportFullJsonFile = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(String(ev.target?.result || '{}'));
-            let nextDeck = null;
-            let nextMastered = null;
-
-            if (Array.isArray(parsed)) {
-              nextDeck = parsed;
-            } else if (parsed && typeof parsed === 'object') {
-              if (Array.isArray(parsed.deck)) nextDeck = parsed.deck;
-              if (Array.isArray(parsed.masteredCards)) nextMastered = parsed.masteredCards;
-              if (typeof parsed.username === 'string' && parsed.username.trim()) {
-                setUsername(parsed.username.trim());
-                localStorage.setItem('lingua_username', parsed.username.trim());
-              }
-              if (parsed.localStorageSnapshot && typeof parsed.localStorageSnapshot === 'object') {
-                Object.entries(parsed.localStorageSnapshot).forEach(([k, v]) => {
-                  try {
-                    localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-                  } catch {}
-                });
-                if (!nextDeck && Array.isArray(parsed.localStorageSnapshot.lingua_deck)) {
-                  nextDeck = parsed.localStorageSnapshot.lingua_deck;
-                }
-                if (!nextMastered && Array.isArray(parsed.localStorageSnapshot.lingua_mastered)) {
-                  nextMastered = parsed.localStorageSnapshot.lingua_mastered;
-                }
-              }
-            }
-
-            if (nextDeck) setDeck(nextDeck);
-            if (nextMastered) setMasteredCards(nextMastered);
-            setCurrentCardIndex(0);
-            setIsFlipped(false);
-            showToast(`Загружено слов: ${(nextDeck || []).length}`, 'success');
-          } catch {
-            showToast('Ошибка чтения JSON-файла', 'error');
-          }
-        };
-        reader.readAsText(file, 'utf-8');
-        e.target.value = '';
-      };
-
-      const handleCopyWordsList = async () => {
-        const lines = deck.map(c => `${c.english} — ${c.russian}`);
-        const text = lines.join('\n');
-        setTextListBox(text);
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(`Скопировано строк: ${lines.length}`, 'success');
+          rec.start();
         } catch {
-          showToast('Список сформирован в поле ниже', 'info');
+          setIsListening(false);
+          setSpeechStatus('Микрофон недоступен.');
         }
       };
 
-      const processInputLine = async (rawInput, existingDeck = deck) => {
-        const line = rawInput.trim();
+      const translateTerm = async (term, preferPhrase = false) => {
+        const clean = term.trim();
+        if (!clean) return { english: clean, russian: clean };
+        const isCyrillic = /[а-яё]/i.test(clean);
+        const langPair = isCyrillic ? 'ru|en' : 'en|ru';
+        try {
+          const resp = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${langPair}`);
+          const json = await resp.json();
+          const translated = (json?.responseData?.translatedText || '').trim();
+          if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+            if (isCyrillic) return { english: translated, russian: clean };
+            return { english: clean, russian: translated };
+          }
+        } catch {}
+        return preferPhrase
+          ? { english: clean, russian: isCyrillic ? clean : `Фраза: ${clean}` }
+          : { english: clean, russian: isCyrillic ? clean : clean };
+      };
+
+      const buildCardFromRaw = async (rawLine, existingList = activeCollection, asPhrase = modeScope === 'phrases') => {
+        const line = String(rawLine || '').trim();
         if (!line) return null;
 
-        const delimiterMatch = line.match(/\s*[-—=:|\t]\s*/);
-        let part1 = line;
-        let part2 = '';
+        let transcriptionFromInput = '';
+        const bracketMatch = line.match(/\[([^\]]+)\]/);
+        if (bracketMatch) {
+          transcriptionFromInput = `[${bracketMatch[1].trim()}]`;
+        }
+        const strippedBrackets = line.replace(/\[[^\]]+\]/g, ' ').replace(/\s+/g, ' ').trim();
 
+        const delimiterMatch = strippedBrackets.match(/\s*[-—=:|\t]\s*/);
+        let left = strippedBrackets;
+        let right = '';
         if (delimiterMatch) {
-          const parts = line.split(delimiterMatch[0]);
-          part1 = parts[0]?.trim() || '';
-          part2 = parts.slice(1).join(' ').trim() || '';
+          const parts = strippedBrackets.split(delimiterMatch[0]);
+          left = (parts[0] || '').trim();
+          right = parts.slice(1).join(' ').trim();
         }
 
         let english = '';
         let russian = '';
         let formsDetails = null;
 
-        const lowerKey = part1.toLowerCase();
-        let baseVerb = lowerKey;
-        if (REVERSE_IRREGULAR[lowerKey]) {
-          baseVerb = REVERSE_IRREGULAR[lowerKey];
-        }
-
-        if (IRREGULAR_VERBS[baseVerb]) {
-          const info = IRREGULAR_VERBS[baseVerb];
-          english = `${info.v1} — ${info.v2} — ${info.v3}`;
-          russian = part2 || info.ru;
-          formsDetails = {
-            f1: { word: info.v1, tr: info.tr1 },
-            f2: { word: info.v2, tr: info.tr2 },
-            f3: { word: info.v3, tr: info.tr3 }
-          };
-        } else if (part2) {
-          const isPart1Ru = /[а-яё]/i.test(part1);
-          if (isPart1Ru) { russian = part1; english = part2; }
-          else { english = part1; russian = part2; }
-        } else {
-          const isRu = /[а-яё]/i.test(part1);
-          english = part1; russian = part1;
-          try {
-            const langPair = isRu ? 'ru|en' : 'en|ru';
-            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(part1)}&langpair=${langPair}`);
-            const data = await res.json();
-            if (data?.responseData?.translatedText) {
-              const translated = data.responseData.translatedText;
-              if (isRu) { english = translated; russian = part1; }
-              else { english = part1; russian = translated; }
-            }
-          } catch (e) {}
-        }
-
-        const cleanEngLower = english.toLowerCase();
-        const verbKey = Object.keys(IRREGULAR_VERBS).find(k => cleanEngLower.includes(k) || k === cleanEngLower);
-        if (verbKey && !formsDetails) {
-          const info = IRREGULAR_VERBS[verbKey];
-          english = `${info.v1} — ${info.v2} — ${info.v3}`;
-          russian = russian || info.ru;
-          formsDetails = {
-            f1: { word: info.v1, tr: info.tr1 },
-            f2: { word: info.v2, tr: info.tr2 },
-            f3: { word: info.v3, tr: info.tr3 }
-          };
-        }
-
-        russian = russian.replace(/[a-zA-Z]+/g, '').replace(/[\/\—\-]+/g, ' ').trim();
-        russian = russian.charAt(0).toUpperCase() + russian.slice(1);
-        if (!russian) russian = part1;
-
-        const baseCheckKey = formsDetails ? formsDetails.f1.word.toLowerCase() : cleanEngLower;
-
-        const existingCard = existingDeck.find(c => {
-          const cBase = c.formsDetails ? c.formsDetails.f1.word.toLowerCase() : c.english.toLowerCase();
-          return cBase === baseCheckKey;
-        });
-
-        if (existingCard) {
-          if (!existingCard.russian.toLowerCase().includes(russian.toLowerCase())) {
-            return { isDuplicate: true, existingCard, newRussian: russian, rawInput };
-          } else {
-            return { action: 'exists', card: existingCard };
+        if (!asPhrase) {
+          const lowerLeft = left.toLowerCase();
+          const verbKey = IRREGULAR_VERBS[lowerLeft] ? lowerLeft : REVERSE_IRREGULAR[lowerLeft];
+          if (verbKey && IRREGULAR_VERBS[verbKey]) {
+            const v = IRREGULAR_VERBS[verbKey];
+            english = `${v.v1} — ${v.v2} — ${v.v3}`;
+            russian = right || v.ru;
+            formsDetails = {
+              f1: { word: v.v1, tr: v.tr1 },
+              f2: { word: v.v2, tr: v.tr2 },
+              f3: { word: v.v3, tr: v.tr3 }
+            };
           }
         }
 
+        if (!formsDetails) {
+          if (left && right) {
+            if (/[а-яё]/i.test(left) && !/[а-яё]/i.test(right)) {
+              russian = left;
+              english = right;
+            } else {
+              english = left;
+              russian = right;
+            }
+          } else {
+            const pair = await translateTerm(left, asPhrase);
+            english = pair.english;
+            russian = pair.russian;
+          }
+
+          if (!asPhrase) {
+            const candidateKey = english.split('—')[0].trim().toLowerCase();
+            const foundVerbKey = IRREGULAR_VERBS[candidateKey] ? candidateKey : REVERSE_IRREGULAR[candidateKey];
+            if (foundVerbKey && IRREGULAR_VERBS[foundVerbKey]) {
+              const v = IRREGULAR_VERBS[foundVerbKey];
+              english = `${v.v1} — ${v.v2} — ${v.v3}`;
+              russian = russian || v.ru;
+              formsDetails = {
+                f1: { word: v.v1, tr: v.tr1 },
+                f2: { word: v.v2, tr: v.tr2 },
+                f3: { word: v.v3, tr: v.tr3 }
+              };
+            }
+          }
+        }
+
+        const finalEn = english.trim();
+        const finalRu = russian.trim();
+        const uniqueKey = (formsDetails ? formsDetails.f1.word : finalEn).toLowerCase();
+
+        const duplicate = existingList.find((item) => {
+          const itemKey = (item.formsDetails ? item.formsDetails.f1.word : item.english).toLowerCase();
+          return itemKey === uniqueKey;
+        });
+
+        if (duplicate) {
+          if (duplicate.russian.toLowerCase() !== finalRu.toLowerCase()) {
+            return { isDuplicate: true, existingCard: duplicate, newRussian: finalRu };
+          }
+          return { isExists: true, existingCard: duplicate };
+        }
+
+        const primaryWord = formsDetails ? formsDetails.f1.word : finalEn;
         return {
           card: {
-            id: 'card-' + Date.now() + Math.random(),
-            english,
-            russian,
-            transcription: formsDetails ? null : formatTranscription(english),
-            formsDetails: formsDetails || null,
+            id: `${asPhrase ? 'p' : 'w'}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            english: finalEn,
+            russian: finalRu,
+            transcription: formsDetails ? null : (transcriptionFromInput || formatTranscription(finalEn)),
+            exampleEn: asPhrase ? finalEn : `I use "${primaryWord}" every day.`,
+            exampleRu: asPhrase ? finalRu : `Я использую "${finalRu}" каждый день.`,
+            formsDetails,
             createdAt: Date.now()
           }
         };
       };
 
-      const handleAddWordAutomatic = async (e) => {
+      const handleSingleAdd = async (e) => {
         e?.preventDefault();
-        const query = newWordInput.trim();
-        if (!query) return;
-        setIsGenerating(true);
+        if (!newWordInput.trim()) return;
+        setIsAdding(true);
         try {
-          const res = await processInputLine(query, deck);
-          if (res.isDuplicate) {
-            setDuplicateModal(res);
-            setIsGenerating(false);
+          const outcome = await buildCardFromRaw(newWordInput, activeCollection, modeScope === 'phrases');
+          if (!outcome) return;
+          if (outcome.isExists) {
+            showToast(`"${outcome.existingCard.english}" уже есть в списке`, 'info');
+            setNewWordInput('');
             return;
           }
-          if (res.action === 'exists') {
-            showToast(`Слово уже есть в вашей колоде!`, 'info');
-            setNewWordInput('');
-            setIsGenerating(false);
+          if (outcome.isDuplicate) {
+            setDuplicatePrompt({
+              ...outcome,
+              scope: modeScope
+            });
             return;
           }
-          if (res.card) {
-            setDeck(prev => [res.card, ...prev]);
-            setNewWordInput('');
-            showToast(`Слово добавлено! 🚀`, 'success');
-          }
-        } catch (err) {
-          showToast('Не удалось добавить слово', 'error');
-        } finally { setIsGenerating(false); }
+          setActiveCollection((prev) => [outcome.card, ...prev]);
+          setNewWordInput('');
+          showToast(`Добавлено: ${outcome.card.english}`, 'success');
+        } finally {
+          setIsAdding(false);
+        }
       };
 
-      const handleConfirmAddTranslation = () => {
-        if (!duplicateModal) return;
-        const { existingCard, newRussian } = duplicateModal;
-        setDeck(prev => prev.map(c => {
-          if (c.id === existingCard.id) {
-            return { ...c, russian: `${c.russian} / ${newRussian}` };
-          }
-          return c;
-        }));
-        showToast(`Новый вариант перевода добавлен! 🤝`, 'success');
-        setDuplicateModal(null);
+      const handleApplyDuplicateTranslation = () => {
+        if (!duplicatePrompt) return;
+        const updater = (list) => list.map((item) => (
+          item.id === duplicatePrompt.existingCard.id
+            ? { ...item, russian: `${item.russian} / ${duplicatePrompt.newRussian}` }
+            : item
+        ));
+        if (duplicatePrompt.scope === 'phrases') {
+          setPhrases(updater);
+        } else {
+          setDeck(updater);
+        }
+        setDuplicatePrompt(null);
         setNewWordInput('');
+        showToast('Вариант перевода добавлен', 'success');
       };
 
-      const handleBulkAddAuto = async () => {
-        const rawLines = bulkInput.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        if (rawLines.length === 0) return;
-        setIsBulkProcessing(true);
+      const handleBulkImport = async () => {
+        const lines = bulkInput.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) return;
+        setIsBulkRunning(true);
+        let addedCount = 0;
+        let mergedCount = 0;
         try {
-          const newCards = [];
-          let updatedDeck = [...deck];
-          for (let i = 0; i < rawLines.length; i++) {
-            const res = await processInputLine(rawLines[i], updatedDeck);
+          let workingList = [...activeCollection];
+          for (const line of lines) {
+            const res = await buildCardFromRaw(line, workingList, modeScope === 'phrases');
+            if (!res) continue;
             if (res.card) {
-              newCards.push(res.card);
-              updatedDeck.unshift(res.card);
+              workingList = [res.card, ...workingList];
+              addedCount += 1;
             } else if (res.isDuplicate) {
-              updatedDeck = updatedDeck.map(c => {
-                if (c.id === res.existingCard.id) {
-                  return { ...c, russian: `${c.russian} / ${res.newRussian}` };
-                }
-                return c;
-              });
+              workingList = workingList.map((item) => (
+                item.id === res.existingCard.id
+                  ? { ...item, russian: `${item.russian} / ${res.newRussian}` }
+                  : item
+              ));
+              mergedCount += 1;
             }
           }
-          if (newCards.length > 0) {
-            setDeck(updatedDeck);
-          }
+          setActiveCollection(workingList);
           setBulkInput('');
-          setIsBulkAddOpen(false);
-          showToast(`Массовая загрузка завершена! 🚀`, 'success');
-        } catch (err) {
-          showToast('Ошибка при загрузке', 'error');
-        } finally { setIsBulkProcessing(false); }
-      };
-
-      const handleDeleteCard = (cardId) => {
-        setDeck(prev => prev.filter(c => c.id !== cardId));
-        setMasteredCards(prev => prev.filter(c => c.id !== cardId));
-        setSessionQueue(prev => prev.filter(id => id !== cardId));
-        showToast('Слово удалено', 'info');
+          setIsBulkOpen(false);
+          showToast(`Добавлено: ${addedCount}, дополнено переводов: ${mergedCount}`, 'success');
+        } finally {
+          setIsBulkRunning(false);
+        }
       };
 
       const handleSkip = () => {
         if (sessionQueue.length <= 1) return;
         setIsFlipped(false);
-        setSessionQueue(prev => {
+        setSpeechStatus('');
+        setSessionQueue((prev) => {
           const currentId = prev[currentCardIndex];
-          const updated = prev.filter((_, idx) => idx !== currentCardIndex);
-          return [...updated, currentId];
+          const rest = prev.filter((_, idx) => idx !== currentCardIndex);
+          return [...rest, currentId];
         });
       };
 
-      const handleDone = () => {
+      const handleDoneSession = () => {
         if (sessionQueue.length === 0) return;
         setIsFlipped(false);
-        setSessionQueue(prev => prev.filter((_, idx) => idx !== currentCardIndex));
+        setSpeechStatus('');
+        setSessionQueue((prev) => prev.filter((_, idx) => idx !== currentCardIndex));
+        setCurrentCardIndex(0);
       };
 
-      const handleMastered = (cardToMaster = currentCard) => {
-        if (!cardToMaster) return;
+      const handleMarkMastered = (card) => {
+        if (!card) return;
         setIsFlipped(false);
-        if (!masteredCards.some(c => c.id === cardToMaster.id)) {
-          setMasteredCards(prev => [cardToMaster, ...prev]);
+        setSpeechStatus('');
+        if (!masteredCards.some((m) => m.id === card.id)) {
+          setMasteredCards((prev) => [card, ...prev]);
         }
-        setSessionQueue(prev => prev.filter(id => id !== cardToMaster.id));
-        showToast(`Слово выучено!`, 'success');
+        setSessionQueue((prev) => prev.filter((id) => id !== card.id));
+        showToast(`Выучено: ${card.english}`, 'success');
       };
 
-      const handleRestoreCard = (card) => {
-        setMasteredCards(prev => prev.filter(c => c.id !== card.id));
-        setSessionQueue(prev => [...prev, card.id]);
+      const handleShuffle = () => {
+        if (sessionQueue.length <= 1) return;
+        setIsFlipped(false);
+        setSessionQueue((prev) => {
+          const copy = [...prev];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        });
+        setCurrentCardIndex(0);
       };
 
       const handleResetSession = () => {
-        const masteredIds = new Set(masteredCards.map(m => m.id));
-        const activeIds = deck.filter(c => !masteredIds.has(c.id)).map(c => c.id);
+        const masteredIds = new Set(masteredCards.map((m) => m.id));
+        const activeIds = activeCollection.filter((c) => !masteredIds.has(c.id)).map((c) => c.id);
         setSessionQueue(activeIds);
         setCurrentCardIndex(0);
         setIsFlipped(false);
       };
 
-      const handleShuffleSession = () => {
-        if (sessionQueue.length <= 1) return;
-        setIsFlipped(false);
-        setSessionQueue(prev => {
-          const shuffled = [...prev];
-          for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-          }
-          return shuffled;
-        });
+      const handleDeleteItem = (id) => {
+        setActiveCollection((prev) => prev.filter((c) => c.id !== id));
+        setMasteredCards((prev) => prev.filter((c) => c.id !== id));
+        setSessionQueue((prev) => prev.filter((qId) => qId !== id));
+        showToast('Карточка удалена', 'info');
       };
 
-      const handleSpeak = (text) => {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const cleanText = (text || '').replace(/—/g, ' ');
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = 'en-US';
-        utterance.rate = 0.88;
-        window.speechSynthesis.speak(utterance);
-      };
-
-      const handleSaveEditedCard = (e) => {
+      const handleSaveEditCard = (e) => {
         e.preventDefault();
         if (!editingCard) return;
-        const cleanEng = editingCard.english.trim();
-        const verbBase = REVERSE_IRREGULAR[cleanEng.split('—')[0].trim().toLowerCase()];
-        const updatedCard = verbBase && IRREGULAR_VERBS[verbBase]
-          ? {
-              ...editingCard,
-              english: `${IRREGULAR_VERBS[verbBase].v1} — ${IRREGULAR_VERBS[verbBase].v2} — ${IRREGULAR_VERBS[verbBase].v3}`,
-              russian: editingCard.russian.trim(),
-              transcription: null,
-              formsDetails: {
-                f1: { word: IRREGULAR_VERBS[verbBase].v1, tr: IRREGULAR_VERBS[verbBase].tr1 },
-                f2: { word: IRREGULAR_VERBS[verbBase].v2, tr: IRREGULAR_VERBS[verbBase].tr2 },
-                f3: { word: IRREGULAR_VERBS[verbBase].v3, tr: IRREGULAR_VERBS[verbBase].tr3 }
-              }
+        let updated = { ...editingCard };
+        if (updated.isIrregular) {
+          const f1 = (updated.f1Word || '').trim() || 'verb';
+          const f2 = (updated.f2Word || '').trim() || f1;
+          const f3 = (updated.f3Word || '').trim() || f1;
+          updated = {
+            ...updated,
+            english: `${f1} — ${f2} — ${f3}`,
+            russian: (updated.russian || '').trim(),
+            transcription: null,
+            formsDetails: {
+              f1: { word: f1, tr: (updated.f1Tr || '').trim() || formatTranscription(f1) },
+              f2: { word: f2, tr: (updated.f2Tr || '').trim() || formatTranscription(f2) },
+              f3: { word: f3, tr: (updated.f3Tr || '').trim() || formatTranscription(f3) }
             }
-          : {
-              ...editingCard,
-              english: cleanEng,
-              russian: editingCard.russian.trim(),
-              transcription: formatTranscription(cleanEng)
-            };
-
-        setDeck(prev => prev.map(c => c.id === updatedCard.id ? updatedCard : c));
-        setMasteredCards(prev => prev.map(c => c.id === updatedCard.id ? updatedCard : c));
+          };
+        } else {
+          const cleanEn = (updated.english || '').trim();
+          updated = {
+            ...updated,
+            english: cleanEn,
+            russian: (updated.russian || '').trim(),
+            transcription: formatTranscription(cleanEn),
+            formsDetails: null
+          };
+        }
+        setActiveCollection((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        setMasteredCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
         setEditingCard(null);
-        showToast('Карточка обновлена', 'success');
+        showToast('Карточка сохранена', 'success');
       };
 
-      useEffect(() => {
-        const masteredIds = new Set(masteredCards.map(m => m.id));
-        const activeDeck = deck.filter(c => !masteredIds.has(c.id));
-        setSessionQueue(prev => {
-          const validIds = new Set(activeDeck.map(c => c.id));
-          const filtered = prev.filter(id => validIds.has(id));
-          if (filtered.length === 0 && activeDeck.length > 0) return activeDeck.map(c => c.id);
-          return filtered;
-        });
-      }, [deck, masteredCards]);
+      const handleExportJson = () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          username,
+          deck,
+          phrases,
+          masteredCards,
+          friends
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `linguacards_backup_${Date.now()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия выгружена в JSON', 'success');
+      };
 
-      const filteredDeck = deck.filter(c => (c.english || '').toLowerCase().includes(searchTerm.toLowerCase()) || (c.russian || '').toLowerCase().includes(searchTerm.toLowerCase()));
-      const filteredMastered = masteredCards.filter(c => (c.english || '').toLowerCase().includes(searchTerm.toLowerCase()) || (c.russian || '').toLowerCase().includes(searchTerm.toLowerCase()));
+      const handleImportJson = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target?.result || '{}'));
+            if (Array.isArray(parsed)) {
+              setDeck(parsed);
+            } else if (parsed && typeof parsed === 'object') {
+              if (Array.isArray(parsed.deck)) setDeck(parsed.deck);
+              if (Array.isArray(parsed.phrases)) setPhrases(parsed.phrases);
+              if (Array.isArray(parsed.masteredCards)) setMasteredCards(parsed.masteredCards);
+              if (Array.isArray(parsed.friends)) setFriends(parsed.friends);
+              if (typeof parsed.username === 'string' && parsed.username.trim()) {
+                setUsername(parsed.username.trim());
+              }
+            }
+            showToast('Данные загружены из файла', 'success');
+          } catch {
+            showToast('Не удалось прочитать JSON-файл', 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      };
+
+      const handleClearAllWords = () => {
+        setDeck([]);
+        setPhrases([]);
+        setMasteredCards([]);
+        setSessionQueue([]);
+        setCurrentCardIndex(0);
+        setIsFlipped(false);
+        setConfirmClearOpen(false);
+        showToast('Все слова очищены', 'info');
+      };
+
+      const handleAddSituationItem = async (item) => {
+        const res = await buildCardFromRaw(`${item.en} — ${item.ru}`, phrases, true);
+        if (res?.card) {
+          setPhrases((prev) => [res.card, ...prev]);
+          showToast(`Добавлено во «Фразы»: ${item.en}`, 'success');
+        } else {
+          showToast('Эта фраза уже есть в разделе «Фразы»', 'info');
+        }
+      };
+
+      const handleQuickAddFromHome = () => {
+        setModeScope('words');
+        setActiveTab('deck');
+        window.setTimeout(() => quickInputRef.current?.focus(), 60);
+      };
+
+      const handleTokenClick = async (token) => {
+        const cleanWord = String(token || '').replace(/[^a-zA-Z']/g, '');
+        if (!cleanWord) return;
+        const pair = await translateTerm(cleanWord, false);
+        setSelectedTokenModal({
+          word: pair.english,
+          translation: pair.russian,
+          transcription: formatTranscription(pair.english)
+        });
+      };
+
+      const handleAddTokenToDeck = () => {
+        if (!selectedTokenModal) return;
+        const exists = deck.some((c) => c.english.toLowerCase() === selectedTokenModal.word.toLowerCase());
+        if (exists) {
+          showToast(`"${selectedTokenModal.word}" уже есть в словах`, 'info');
+        } else {
+          setDeck((prev) => [{
+            id: `w-${Date.now()}`,
+            english: selectedTokenModal.word,
+            russian: selectedTokenModal.translation,
+            transcription: selectedTokenModal.transcription,
+            exampleEn: `I know the word "${selectedTokenModal.word}".`,
+            exampleRu: `Я знаю слово "${selectedTokenModal.translation}".`,
+            formsDetails: null,
+            createdAt: Date.now()
+          }, ...prev]);
+          showToast(`Добавлено в слова: ${selectedTokenModal.word}`, 'success');
+        }
+        setSelectedTokenModal(null);
+      };
+
+      const filteredItems = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        if (!q) return activeCollection;
+        return activeCollection.filter(
+          (c) => (c.english || '').toLowerCase().includes(q) || (c.russian || '').toLowerCase().includes(q)
+        );
+      }, [activeCollection, searchTerm]);
+
+      const irregularItems = useMemo(
+        () => deck.filter((c) => Boolean(c.formsDetails)),
+        [deck]
+      );
+
+      const filteredMastered = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        if (!q) return masteredCards;
+        return masteredCards.filter(
+          (c) => (c.english || '').toLowerCase().includes(q) || (c.russian || '').toLowerCase().includes(q)
+        );
+      }, [masteredCards, searchTerm]);
+
+      const leaderboard = useMemo(() => {
+        const me = {
+          id: 'self',
+          name: `${username} (Вы)`,
+          wordsCount: deck.length + phrases.length,
+          masteredCount: masteredCards.length
+        };
+        return [me, ...friends].sort((a, b) => b.masteredCount - a.masteredCount);
+      }, [username, deck.length, phrases.length, masteredCards.length, friends]);
+
+      const inviteLink = `${window.location.origin}${window.location.pathname}?follow=${encodeURIComponent(username || 'user')}`;
+
+      const copyInviteLink = async () => {
+        try {
+          await navigator.clipboard.writeText(inviteLink);
+          showToast('Ссылка для приглашения скопирована', 'success');
+        } catch {
+          showToast('Скопируйте ссылку из поля ниже', 'info');
+        }
+      };
+
+      const openEditModal = (card) => {
+        const hasForms = Boolean(card.formsDetails);
+        setEditingCard({
+          ...card,
+          isIrregular: hasForms,
+          f1Word: card.formsDetails?.f1?.word || card.english.split('—')[0]?.trim() || '',
+          f1Tr: card.formsDetails?.f1?.tr || '',
+          f2Word: card.formsDetails?.f2?.word || '',
+          f2Tr: card.formsDetails?.f2?.tr || '',
+          f3Word: card.formsDetails?.f3?.word || '',
+          f3Tr: card.formsDetails?.f3?.tr || ''
+        });
+      };
 
       return (
-        <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 pt-safe pb-28">
-
+        <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 pt-safe pb-24">
           {toast && (
-            <div className={`fixed top-safe right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md border transition-all duration-300 animate-bounce-short max-w-md mt-4 ${
-              toast.type === 'error' ? 'bg-red-950/90 text-red-200 border-red-800' :
-              toast.type === 'success' ? 'bg-emerald-950/90 text-emerald-200 border-emerald-800' :
-              'bg-slate-800/90 text-blue-200 border-slate-700'
+            <div className={`fixed top-safe right-4 z-50 mt-3 max-w-sm px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium ${
+              toast.type === 'error'
+                ? 'bg-red-950/95 border-red-800 text-red-200'
+                : toast.type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-800 text-emerald-200'
+                : 'bg-slate-900/95 border-slate-700 text-blue-200'
             }`}>
-              <Icon name={toast.type === 'error' ? 'alert-circle' : toast.type === 'success' ? 'check-circle-2' : 'info'} className="w-5 h-5 shrink-0" />
-              <span className="text-xs sm:text-sm font-medium">{toast.message}</span>
+              {toast.message}
             </div>
           )}
 
-          <header className="border-b border-slate-800/80 bg-slate-900/85 backdrop-blur-xl sticky top-0 z-40 px-4 py-3">
+          <header className="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-xl border-b border-slate-800/80 px-4 py-3">
             <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
-                  <Icon name="sparkles" className="w-4 h-4 text-white" />
+              <button
+                type="button"
+                onClick={() => setActiveTab('home')}
+                className="flex items-center gap-3 text-left"
+              >
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center font-bold text-white shadow-lg">
+                  LC
                 </div>
                 <div>
-                  <h1 className="font-bold text-sm sm:text-base leading-tight text-white">
-                    LinguaCards
-                  </h1>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 font-medium">Профиль: <span className="text-emerald-400 font-bold">{username}</span></p>
+                  <div className="font-bold text-sm sm:text-base text-white leading-tight">
+                    LinguaCards — {activeTab === 'settings' ? 'Настройки' : activeTab === 'home' ? 'Главный экран' : modeScope === 'phrases' ? 'Фразы' : 'Слова'}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    Профиль: <span className="text-emerald-400 font-semibold">{username}</span> · Слов: {deck.length} · Выучено: {masteredCards.length}
+                  </div>
                 </div>
-              </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleQuickAddFromHome}
+                className="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-lg flex items-center justify-center shadow-lg"
+                title="Быстро добавить слово"
+              >
+                +
+              </button>
             </div>
           </header>
 
-          {activeTab !== 'settings' && activeTab !== 'manual' && (
-            <div className="bg-slate-900/40 border-b border-slate-800/60 py-3 px-4 sm:px-6">
-              <div className="max-w-3xl mx-auto flex flex-col gap-3">
-                <form onSubmit={handleAddWordAutomatic} className="flex flex-col sm:flex-row gap-2.5">
-                  <div className="relative flex-grow">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                      <Icon name="plus-circle" className="w-5 h-5" />
-                    </div>
-                    <input
-                      type="text"
-                      value={newWordInput}
-                      onChange={(e) => setNewWordInput(e.target.value)}
-                      placeholder="Слово, глагол или пара..."
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button type="submit" disabled={isGenerating || !newWordInput.trim()} className="flex-1 sm:flex-none px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 text-white font-medium text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50">
-                      {isGenerating ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> : <Icon name="wand-2" className="w-4 h-4" />}
-                      <span>Добавить</span>
-                    </button>
-                    <button type="button" onClick={() => setIsBulkAddOpen(true)} className="px-3.5 py-2.5 bg-indigo-950/80 hover:bg-indigo-900 text-indigo-300 font-medium text-sm rounded-xl border border-indigo-800/60 transition-all flex items-center gap-1.5 shrink-0">
-                      <Icon name="list-plus" className="w-4 h-4" /> <span>Списком</span>
-                    </button>
-                  </div>
-                </form>
-              </div>
+          {activeTab !== 'settings' && activeTab !== 'home' && activeTab !== 'situations' && activeTab !== 'friends' && (
+            <div className="bg-slate-900/50 border-b border-slate-800/70 px-4 py-3">
+              <form onSubmit={handleSingleAdd} className="max-w-3xl mx-auto flex flex-col sm:flex-row gap-2">
+                <input
+                  ref={quickInputRef}
+                  type="text"
+                  value={newWordInput}
+                  onChange={(e) => setNewWordInput(e.target.value)}
+                  placeholder={modeScope === 'phrases' ? 'Введите фразу или пару «EN — RU»...' : 'Введите слово, глагол (например: come) или пару...'}
+                  className="flex-grow px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={isAdding || !newWordInput.trim()}
+                    className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-semibold"
+                  >
+                    {isAdding ? 'Добавляю...' : 'Добавить'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsBulkOpen(true)}
+                    className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-xl text-xs sm:text-sm font-semibold"
+                  >
+                    Списком
+                  </button>
+                </div>
+              </form>
             </div>
           )}
 
-          <main className="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
-
-            {/* НАСТРОЙКИ — ПЕРВЫЙ ЭКРАН */}
+          <main className="flex-grow max-w-4xl w-full mx-auto px-4 py-5">
+            {/* ПЕРВЫЙ ЭКРАН: НАСТРОЙКИ */}
             {activeTab === 'settings' && (
-              <div className="max-w-md mx-auto w-full space-y-4 py-2">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+              <div className="max-w-xl mx-auto space-y-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-white">Настройки</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('home')}
+                      className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold"
+                    >
+                      На главный экран
+                    </button>
+                  </div>
+
                   <div>
-                    <h3 className="text-base font-bold text-white mb-2">Настройки профиля</h3>
-                    <label className="block text-xs text-slate-400 mb-1">Ваше имя / логин:</label>
+                    <label className="block text-xs text-slate-400 mb-1">Имя пользователя</label>
                     <input
                       type="text"
                       value={username}
-                      onChange={(e) => {
-                        setUsername(e.target.value);
-                        localStorage.setItem('lingua_username', e.target.value);
-                      }}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-blue-500"
+                      onChange={(e) => setUsername(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
-                  <div className="pt-4 border-t border-slate-800 space-y-2.5">
+                  {voices.length > 0 && (
+                    <div>
+                      <label className="block text-xs text-slate-400 mb-1">Голос озвучки</label>
+                      <select
+                        value={selectedVoiceURI}
+                        onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
+                      >
+                        {voices.map((v) => (
+                          <option key={v.voiceURI} value={v.voiceURI}>
+                            {v.name} ({v.lang})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      onClick={handleExportFullJson}
-                      className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+                      onClick={handleExportJson}
+                      className="py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
                     >
                       Выгрузить всю информацию (JSON)
                     </button>
 
-                    <label className="block w-full py-2.5 px-4 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 rounded-xl text-xs font-semibold text-center cursor-pointer">
+                    <label className="py-2.5 px-4 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 rounded-xl text-xs font-semibold text-center cursor-pointer">
                       Загрузить файл с информацией (JSON)
                       <input
                         type="file"
                         accept=".json,application/json"
+                        onChange={handleImportJson}
                         className="hidden"
-                        onChange={handleImportFullJsonFile}
                       />
                     </label>
-
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={handleCopyWordsList}
-                        className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-xl text-xs font-semibold"
-                      >
-                        Копировать слова списком
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsBulkAddOpen(true)}
-                        className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold"
-                      >
-                        Загрузить списком
-                      </button>
-                    </div>
-
-                    {textListBox && (
-                      <textarea
-                        readOnly
-                        rows={5}
-                        value={textListBox}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono text-slate-300"
-                      />
-                    )}
                   </div>
+
+                  <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsBulkOpen(true)}
+                      className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-xl text-xs font-semibold"
+                    >
+                      Загрузить слова списком
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearOpen(true)}
+                      className="px-3.5 py-2 bg-red-950/70 hover:bg-red-900 border border-red-800/70 text-red-200 rounded-xl text-xs font-semibold"
+                    >
+                      Удалить все слова разом
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ГЛАВНЫЙ ЭКРАН ВЫБОРА РАЗДЕЛА */}
+            {activeTab === 'home' && (
+              <div className="max-w-xl mx-auto space-y-3">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Слова</h2>
+                    <p className="text-xs text-slate-400">Карточки, библиотека слов и неправильные глаголы ({deck.length})</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setModeScope('words'); setActiveTab('study'); }}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Фразы</h2>
+                    <p className="text-xs text-slate-400">Отдельная тренировка разговорных фраз ({phrases.length})</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setModeScope('phrases'); setActiveTab('study'); }}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Ситуации</h2>
+                    <p className="text-xs text-slate-400">Путешествия, питание и ресторан, дом и квартира</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('situations')}
+                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Перейти
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Настройки</h2>
+                    <p className="text-xs text-slate-400">Профиль, экспорт и импорт JSON, голос и очистка</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
                 </div>
               </div>
             )}
 
             {/* УЧЕБА */}
             {activeTab === 'study' && (
-              <div className="flex flex-col items-center justify-center max-w-lg mx-auto w-full py-2">
-                <div className="w-full flex items-center justify-between mb-4 px-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
-                    Осталось: <strong className="text-blue-400">{sessionQueue.length}</strong>
+              <div className="max-w-lg mx-auto space-y-4">
+                <div className="flex items-center justify-between text-xs px-1">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+                    Осталось в сессии: <strong className="text-blue-400">{sessionQueue.length}</strong>
                   </span>
                   <div className="flex items-center gap-3">
                     {sessionQueue.length > 1 && (
-                      <button onClick={handleShuffleSession} className="text-xs text-slate-300 hover:text-indigo-400 flex items-center gap-1 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
-                        <Icon name="shuffle" className="w-3.5 h-3.5" /> Перемешать
+                      <button type="button" onClick={handleShuffle} className="text-slate-300 hover:text-blue-400 font-medium">
+                        Перемешать
                       </button>
                     )}
-                    {sessionQueue.length < deck.length && (
-                      <button onClick={handleResetSession} className="text-xs text-slate-400 hover:text-blue-400 flex items-center gap-1">
-                        <Icon name="rotate-ccw" className="w-3.5 h-3.5" /> Сбросить
-                      </button>
-                    )}
+                    <button type="button" onClick={handleResetSession} className="text-slate-400 hover:text-blue-400">
+                      Сбросить
+                    </button>
                   </div>
                 </div>
 
-                {sessionQueue.length === 0 ? (
-                  <div className="w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-8 text-center shadow-xl my-8">
-                    <div className="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
-                      <Icon name="party-popper" className="w-8 h-8" />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-100 mb-2">Все активные карточки пройдены!</h3>
-                    <button onClick={handleResetSession} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium mt-4">Повторить сессию</button>
+                {!currentCard ? (
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+                    <h3 className="text-lg font-bold text-white">В текущей сессии карточек не осталось</h3>
+                    <p className="text-xs text-slate-400">Добавьте новые слова или сбросьте сессию для повторения.</p>
+                    <button type="button" onClick={handleResetSession} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
+                      Повторить сессию
+                    </button>
                   </div>
                 ) : (
-                  currentCard && (
-                    <div className="w-full flex flex-col items-center">
-                      <div onClick={() => setIsFlipped(!isFlipped)} className="w-full h-80 sm:h-96 perspective-1000 cursor-pointer group select-none">
-                        <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
-
-                          <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border border-slate-700/60 p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-2xl">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 bg-slate-800/80 px-3 py-1 rounded-full">Перевод</span>
-                            </div>
-                            <div className="my-auto text-center px-4">
-                              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{currentCard.russian}</h2>
-                            </div>
-                            <div className="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
-                              <Icon name="mouse-pointer-click" className="w-3.5 h-3.5" /> Нажмите для переворота
-                            </div>
-                          </div>
-
-                          <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-indigo-500/40 p-6 sm:p-8 flex flex-col justify-between rotate-y-180 backface-hidden shadow-2xl overflow-y-auto">
-                            <div className="flex items-center justify-between shrink-0">
-                              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-950/80 px-3 py-1 rounded-full">English</span>
-                              <button onClick={(e) => { e.stopPropagation(); handleSpeak(currentCard.english); }} className="p-2.5 rounded-full bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/40 transition-all border border-indigo-500/30">
-                                <Icon name="volume-2" className="w-5 h-5 text-indigo-300" />
+                  <>
+                    <div
+                      onClick={() => setIsFlipped((prev) => !prev)}
+                      className="w-full h-80 sm:h-96 perspective-1000 cursor-pointer select-none"
+                    >
+                      <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
+                        {/* ЛИЦЕВАЯ СТОРОНА: РУССКИЙ ПО УМОЛЧАНИЮ */}
+                        <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border border-slate-700/70 p-6 flex flex-col justify-between backface-hidden shadow-2xl">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+                              Русский
+                            </span>
+                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => speakText(currentCard.english)}
+                                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-blue-300 font-semibold"
+                              >
+                                Слушать
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => checkPronunciation(currentCard)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                                  isListening ? 'bg-red-600 text-white' : 'bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-800/60'
+                                }`}
+                              >
+                                {isListening ? 'Говорите...' : 'Микрофон'}
                               </button>
                             </div>
-
-                            <div className="my-auto text-center py-2">
-                              {currentCard.formsDetails ? (
-                                <div className="space-y-3">
-                                  <div className="text-xs font-medium text-emerald-400">{currentCard.russian}</div>
-                                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-indigo-900/60 text-left">
-                                    {['f1', 'f2', 'f3'].map(k => (
-                                      <div key={k} className="bg-indigo-950/60 p-2 rounded-xl border border-indigo-900/40">
-                                        <div className="text-xs font-bold text-indigo-300">{currentCard.formsDetails[k].word}</div>
-                                        <div className="text-[10px] font-mono text-slate-400 mt-1">{currentCard.formsDetails[k].tr}</div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              ) : (
-                                <>
-                                  <h2 className="text-2xl sm:text-3xl font-black text-white mb-1">{currentCard.english}</h2>
-                                  <p className="text-xs font-mono text-indigo-300 bg-indigo-950/60 px-3 py-1 rounded-lg inline-block mb-3 border border-indigo-800/40">{currentCard.transcription}</p>
-                                  <div className="text-xs font-medium text-emerald-400">{currentCard.russian}</div>
-                                </>
-                              )}
-                            </div>
-
-                            <div className="text-center text-xs text-indigo-300/70 shrink-0">Нажмите обратно</div>
                           </div>
 
+                          <div className="my-auto text-center px-2 space-y-2">
+                            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{currentCard.russian}</h2>
+                            {speechStatus && <p className="text-xs text-amber-300">{speechStatus}</p>}
+                          </div>
+
+                          <div className="text-center text-xs text-slate-400">
+                            Нажмите на карточку, чтобы увидеть английский перевод
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="grid grid-cols-3 gap-3 w-full mt-6">
-                        <button onClick={handleSkip} className="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center"><span>Пропустить</span></button>
-                        <button onClick={handleDone} className="p-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-semibold flex flex-col items-center"><span>Готово</span></button>
-                        <button onClick={() => handleMastered(currentCard)} className="p-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-semibold flex flex-col items-center"><span>Выучил</span></button>
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
-            )}
+                        {/* ОБРАТНАЯ СТОРОНА: АНГЛИЙСКИЙ + ТРАНСКРИПЦИЯ + КЛИКАБЕЛЬНЫЙ ПРИМЕР */}
+                        <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-indigo-500/40 p-6 flex flex-col justify-between rotate-y-180 backface-hidden shadow-2xl overflow-y-auto">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-950 text-indigo-300">
+                              English
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); speakText(currentCard.english); }}
+                              className="px-3 py-1.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-xs text-indigo-200 font-semibold border border-indigo-700/50"
+                            >
+                              Слушать
+                            </button>
+                          </div>
 
-            {/* СЛОВА */}
-            {activeTab === 'deck' && (
-              <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
-                  <h2 className="text-lg font-bold text-white">Все слова ({deck.length})</h2>
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Поиск..."
-                    className="w-full sm:w-64 px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200"
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {filteredDeck.map((card) => {
-                    const isMastered = masteredCards.some(m => m.id === card.id);
-                    return (
-                      <div key={card.id} className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                        <div className="flex justify-between items-start gap-2">
-                          <div className="w-full">
-                            <div className="flex items-center justify-between gap-2">
-                              <h3 className="text-base font-bold text-white tracking-wide">
-                                {card.english}
-                              </h3>
-                              <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-900/50">{card.russian}</span>
-                                <button onClick={() => handleSpeak(card.english)} className="text-slate-400 hover:text-indigo-400">
-                                  <Icon name="volume-2" className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-
-                            {card.formsDetails ? (
-                              <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800 text-left">
-                                {['f1', 'f2', 'f3'].map(k => (
-                                  <div key={k} className="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                                    <div className="text-[11px] font-bold text-blue-400">{card.formsDetails[k].word}</div>
-                                    <div className="text-[10px] font-mono text-slate-400 mt-0.5">{card.formsDetails[k].tr}</div>
+                          <div className="my-auto text-center space-y-3 py-2">
+                            {currentCard.formsDetails ? (
+                              <div className="grid grid-cols-3 gap-2 text-left">
+                                {['f1', 'f2', 'f3'].map((k) => (
+                                  <div key={k} className="bg-slate-950/80 border border-indigo-900/50 rounded-xl p-2.5">
+                                    <div className="text-sm font-bold text-indigo-300">{currentCard.formsDetails[k].word}</div>
+                                    <div className="text-[11px] font-mono text-slate-400 mt-0.5">{currentCard.formsDetails[k].tr}</div>
                                   </div>
                                 ))}
                               </div>
                             ) : (
-                              <div className="mt-1">
-                                <span className="text-xs font-mono text-slate-400">{card.transcription}</span>
-                              </div>
+                              <>
+                                <h2 className="text-2xl sm:text-3xl font-black text-white">{currentCard.english}</h2>
+                                <div className="text-xs font-mono text-indigo-300 bg-indigo-950/70 px-3 py-1 rounded-lg inline-block">
+                                  {currentCard.transcription || formatTranscription(currentCard.english)}
+                                </div>
+                              </>
                             )}
+
+                            <div className="pt-2 border-t border-indigo-900/50 text-xs" onClick={(e) => e.stopPropagation()}>
+                              <div className="flex flex-wrap justify-center gap-1.5 mb-1">
+                                {(currentCard.exampleEn || '').split(/\s+/).filter(Boolean).map((tok, idx) => (
+                                  <button
+                                    key={`${tok}-${idx}`}
+                                    type="button"
+                                    onClick={() => handleTokenClick(tok)}
+                                    className="px-1.5 py-0.5 rounded bg-slate-900/90 hover:bg-blue-600 text-slate-200 hover:text-white italic transition-colors"
+                                  >
+                                    {tok}
+                                  </button>
+                                ))}
+                              </div>
+                              <p className="text-slate-400">{currentCard.exampleRu}</p>
+                            </div>
+                          </div>
+
+                          <div className="text-center text-xs text-indigo-300/70">
+                            Нажмите обратно
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleSkip}
+                        className="py-3 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                      >
+                        Пропустить
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDoneSession}
+                        className="py-3 px-2 rounded-2xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-800/60 text-emerald-300 text-xs font-semibold"
+                      >
+                        Готово (сессия)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMarkMastered(currentCard)}
+                        className="py-3 px-2 rounded-2xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-800/60 text-indigo-300 text-xs font-semibold"
+                      >
+                        Выучил
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* БИБЛИОТЕКА СЛОВ / ФРАЗ */}
+            {activeTab === 'deck' && (
+              <div className="space-y-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="text-base font-bold text-white">
+                    {modeScope === 'phrases' ? 'Библиотека фраз' : 'Библиотека слов'} ({filteredItems.length})
+                  </h2>
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Поиск по слову или переводу..."
+                    className="w-full sm:w-64 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {filteredItems.map((card) => {
+                    const isMastered = masteredCards.some((m) => m.id === card.id);
+                    return (
+                      <div key={card.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-white text-base">{card.english}</div>
+                            {card.transcription && (
+                              <div className="text-xs font-mono text-slate-400">{card.transcription}</div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-900/50 px-2.5 py-1 rounded-lg">
+                              {card.russian}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => speakText(card.english)}
+                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-blue-300"
+                            >
+                              Звук
+                            </button>
                           </div>
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-xs">
+                        {card.formsDetails && (
+                          <div className="grid grid-cols-3 gap-1.5 text-xs">
+                            {['f1', 'f2', 'f3'].map((k) => (
+                              <div key={k} className="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                                <div className="font-bold text-indigo-300">{card.formsDetails[k].word}</div>
+                                <div className="text-[10px] font-mono text-slate-400">{card.formsDetails[k].tr}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
                           <div className="flex items-center gap-3">
-                            <button onClick={() => handleMastered(card)} className={`${isMastered ? 'text-emerald-400 font-semibold' : 'text-indigo-400 hover:text-indigo-300'}`}>
-                              {isMastered ? '✓ Выучено' : 'В выученные'}
+                            <button
+                              type="button"
+                              onClick={() => handleMarkMastered(card)}
+                              className={isMastered ? 'text-emerald-400 font-semibold' : 'text-indigo-400 hover:text-indigo-300'}
+                            >
+                              {isMastered ? 'Выучено' : 'В выученные'}
                             </button>
-                            <button onClick={() => setEditingCard({ ...card })} className="text-slate-400 hover:text-blue-400 flex items-center gap-1">
-                              <Icon name="key" className="w-3.5 h-3.5" /> Изменить
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(card)}
+                              className="text-slate-300 hover:text-blue-400"
+                            >
+                              Изменить
                             </button>
                           </div>
-                          <button onClick={() => handleDeleteCard(card.id)} className="text-red-400 hover:text-red-300">Удалить</button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteItem(card.id)}
+                            className="text-red-400 hover:text-red-300"
+                          >
+                            Удалить
+                          </button>
                         </div>
                       </div>
                     );
@@ -927,82 +1269,363 @@
               </div>
             )}
 
+            {/* НЕПРАВИЛЬНЫЕ ГЛАГОЛЫ */}
+            {activeTab === 'verbs' && (
+              <div className="space-y-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                  <h2 className="text-base font-bold text-indigo-300">Неправильные глаголы ({irregularItems.length})</h2>
+                  <span className="text-xs text-slate-400">Три формы и транскрипции</span>
+                </div>
+
+                {irregularItems.length === 0 ? (
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
+                    Неправильные глаголы появятся здесь автоматически при добавлении или отметке в окне редактирования.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {irregularItems.map((verb) => (
+                      <div key={verb.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-emerald-400">{verb.russian}</span>
+                          <button
+                            type="button"
+                            onClick={() => speakText(verb.english)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-blue-300"
+                          >
+                            Слушать
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-xs">
+                          {['f1', 'f2', 'f3'].map((k) => (
+                            <div key={k} className="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                              <div className="font-bold text-blue-300">{verb.formsDetails[k].word}</div>
+                              <div className="text-[10px] font-mono text-slate-400 mt-0.5">{verb.formsDetails[k].tr}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* ВЫУЧЕНО */}
             {activeTab === 'mastered' && (
               <div className="space-y-4">
-                <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold text-emerald-400">Выученные слова ({masteredCards.length})</h2>
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="text-base font-bold text-emerald-400">Выученные карточки ({filteredMastered.length})</h2>
                   {masteredCards.length > 0 && (
-                    <button onClick={handleRestoreAllMastered} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg transition-all">
-                      <Icon name="rotate-ccw" className="w-4 h-4" /> Вернуть все в карточки
+                    <button
+                      type="button"
+                      onClick={() => { setMasteredCards([]); showToast('Все карточки возвращены в повторение', 'success'); }}
+                      className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+                    >
+                      Вернуть все в карточки
                     </button>
                   )}
                 </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredMastered.map((card) => (
-                    <div key={card.id} className="bg-slate-900/60 border border-emerald-950 rounded-xl p-4 flex justify-between items-center">
+                    <div key={card.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
                       <div>
-                        <h3 className="text-base font-bold text-white">{card.english}</h3>
-                        <span className="text-xs text-emerald-400 block mt-1">{card.russian}</span>
+                        <div className="font-bold text-white">{card.english}</div>
+                        <div className="text-xs text-emerald-400 mt-0.5">{card.russian}</div>
                       </div>
-                      <button onClick={() => handleRestoreCard(card)} className="text-blue-400 hover:text-blue-300 text-xs font-medium">Вернуть в учебу</button>
+                      <button
+                        type="button"
+                        onClick={() => setMasteredCards((prev) => prev.filter((m) => m.id !== card.id))}
+                        className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-blue-300"
+                      >
+                        Вернуть в учебу
+                      </button>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* ПОМОЩЬ */}
-            {activeTab === 'manual' && (
-              <div className="max-w-2xl mx-auto w-full space-y-6 py-2">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
-                  <h2 className="text-xl font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
-                    <Icon name="help-circle" className="w-6 h-6 text-blue-400" /> Инструкция
-                  </h2>
-                  <div className="space-y-3 text-xs text-slate-300">
-                    <p>✨ Вкладка «Настройки» открывается первой при запуске приложения.</p>
-                    <p>💾 В настройках можно выгрузить всю информацию в JSON-файл, загрузить сохранённый JSON-файл и скопировать список слов.</p>
-                    <p>📝 Для загрузки списком нажмите «Списком» и введите каждое слово или пару «слово — перевод» с новой строки.</p>
+            {/* СИТУАЦИИ */}
+            {activeTab === 'situations' && (
+              <div className="space-y-4">
+                {SITUATIONS.map((sit) => (
+                  <div key={sit.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div>
+                      <h3 className="text-base font-bold text-white">{sit.title}</h3>
+                      <p className="text-xs text-slate-400">{sit.subtitle}</p>
+                    </div>
+                    <div className="space-y-2">
+                      {sit.items.map((row) => (
+                        <div key={row.en} className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs sm:text-sm font-semibold text-white">{row.en}</div>
+                            <div className="text-xs text-slate-400">{row.ru}</div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => speakText(row.en)}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-blue-300"
+                            >
+                              Звук
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAddSituationItem(row)}
+                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs text-white font-semibold"
+                            >
+                              В «Фразы»
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             )}
 
+            {/* ДРУЗЬЯ И РЕЙТИНГ */}
+            {activeTab === 'friends' && (
+              <div className="space-y-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                  <h2 className="text-base font-bold text-white">Приглашение и рейтинг</h2>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={inviteLink}
+                      className="flex-grow px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={copyInviteLink}
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+                    >
+                      Копировать ссылку
+                    </button>
+                  </div>
+
+                  <div className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={friendInviteInput}
+                      onChange={(e) => setFriendInviteInput(e.target.value)}
+                      placeholder="Логин друга для добавления..."
+                      className="flex-grow px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = friendInviteInput.trim();
+                        if (!clean) return;
+                        if (!friends.some((f) => f.id === clean)) {
+                          setFriends((prev) => [...prev, { id: clean, name: clean, wordsCount: 40, masteredCount: 12 }]);
+                        }
+                        setFriendInviteInput('');
+                        showToast(`Добавлен в рейтинг: ${clean}`, 'success');
+                      }}
+                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded-xl text-xs font-semibold"
+                    >
+                      Добавить
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+                  <h3 className="text-sm font-bold text-white">Рейтинг</h3>
+                  {leaderboard.map((person, idx) => (
+                    <div key={person.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span className="font-bold text-blue-400 mr-2">#{idx + 1}</span>
+                        <span className="font-semibold text-white">{person.name}</span>
+                        <span className="text-slate-400 ml-2">Слов: {person.wordsCount} · Выучено: {person.masteredCount}</span>
+                      </div>
+                      {person.id !== 'self' && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFriend(person)}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold"
+                        >
+                          Слова друга
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </main>
 
-          <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around px-2 py-2 pb-safe shadow-2xl">
-            <button onClick={() => setActiveTab('settings')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'settings' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="settings" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Настройки</span>
-            </button>
-            <button onClick={() => setActiveTab('study')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'study' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="layers" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Учеба</span>
-            </button>
-            <button onClick={() => setActiveTab('deck')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'deck' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="book-open" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Слова ({deck.length})</span>
-            </button>
-            <button onClick={() => setActiveTab('mastered')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'mastered' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="trophy" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Выучено ({masteredCards.length})</span>
-            </button>
-            <button onClick={() => setActiveTab('manual')} className={`flex flex-col items-center flex-1 py-1 transition-all ${activeTab === 'manual' ? 'text-blue-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'}`}>
-              <Icon name="help-circle" className="w-5 h-5 mb-0.5" /><span className="text-[10px]">Помощь</span>
-            </button>
+          {/* НИЖНЕЕ МЕНЮ */}
+          <nav className="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-1 py-2 pb-safe">
+            <div className="max-w-4xl mx-auto flex items-center justify-around text-[10px]">
+              {[
+                { id: 'settings', label: 'Настройки' },
+                { id: 'home', label: 'Главная' },
+                { id: 'study', label: 'Учеба' },
+                { id: 'deck', label: `Слова (${activeCollection.length})` },
+                { id: 'verbs', label: `Глаголы (${irregularItems.length})` },
+                { id: 'mastered', label: `Выучено (${masteredCards.length})` },
+                { id: 'friends', label: 'Друзья' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 py-1.5 px-1 rounded-xl font-semibold transition-colors ${
+                    activeTab === tab.id ? 'bg-blue-600/20 text-blue-400' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </nav>
 
-          {duplicateModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 text-center shadow-2xl">
-                <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto border border-amber-500/20">
-                  <Icon name="alert-circle" className="w-6 h-6" />
+          {/* МОДАЛЬНОЕ ОКНО МАССОВОЙ ЗАГРУЗКИ */}
+          {isBulkOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+                <h3 className="text-base font-bold text-white">Загрузка списком</h3>
+                <p className="text-xs text-slate-400">
+                  Каждый элемент с новой строки: слово, фраза, пара «слово — перевод» или неправильный глагол.
+                </p>
+                <textarea
+                  rows={7}
+                  value={bulkInput}
+                  onChange={(e) => setBulkInput(e.target.value)}
+                  placeholder={'adventure — приключение\nгоризонт\nspend'}
+                  className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white"
+                />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setIsBulkOpen(false)} className="px-4 py-2 text-xs text-slate-400 hover:text-white">
+                    Отмена
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBulkRunning || !bulkInput.trim()}
+                    onClick={handleBulkImport}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl text-xs font-semibold"
+                  >
+                    {isBulkRunning ? 'Загружаю...' : 'Загрузить'}
+                  </button>
                 </div>
-                <h3 className="text-base font-bold text-white">Слово уже существует!</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Слово <strong className="text-blue-400">{duplicateModal.existingCard.english}</strong> уже есть в вашей колоде.<br/>
-                  Текущий перевод: <span className="text-slate-400">"{duplicateModal.existingCard.russian}"</span><br/>
-                  Новый перевод: <span className="text-emerald-400">"{duplicateModal.newRussian}"</span>
+              </div>
+            </div>
+          )}
+
+          {/* МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ */}
+          {editingCard && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <form onSubmit={handleSaveEditCard} className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+                <h3 className="text-base font-bold text-white">Редактировать карточку</h3>
+                <label className="flex items-center gap-2 text-xs text-indigo-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(editingCard.isIrregular)}
+                    onChange={(e) => setEditingCard((prev) => ({ ...prev, isIrregular: e.target.checked }))}
+                  />
+                  Это неправильный глагол (три формы)
+                </label>
+
+                {editingCard.isIrregular ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        placeholder="Форма 1"
+                        value={editingCard.f1Word || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f1Word: e.target.value }))}
+                        className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white"
+                      />
+                      <input
+                        type="text"
+                        placeholder="[транскр. 1]"
+                        value={editingCard.f1Tr || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f1Tr: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-[11px] text-slate-300"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        placeholder="Форма 2"
+                        value={editingCard.f2Word || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f2Word: e.target.value }))}
+                        className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white"
+                      />
+                      <input
+                        type="text"
+                        placeholder="[транскр. 2]"
+                        value={editingCard.f2Tr || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f2Tr: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-[11px] text-slate-300"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        placeholder="Форма 3"
+                        value={editingCard.f3Word || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f3Word: e.target.value }))}
+                        className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white"
+                      />
+                      <input
+                        type="text"
+                        placeholder="[транскр. 3]"
+                        value={editingCard.f3Tr || ''}
+                        onChange={(e) => setEditingCard((prev) => ({ ...prev, f3Tr: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-[11px] text-slate-300"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    value={editingCard.english || ''}
+                    onChange={(e) => setEditingCard((prev) => ({ ...prev, english: e.target.value }))}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"
+                  />
+                )}
+
+                <input
+                  type="text"
+                  required
+                  value={editingCard.russian || ''}
+                  onChange={(e) => setEditingCard((prev) => ({ ...prev, russian: e.target.value }))}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"
+                />
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={() => setEditingCard(null)} className="px-3 py-2 text-xs text-slate-400">
+                    Отмена
+                  </button>
+                  <button type="submit" className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
+                    Сохранить
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* МОДАЛЬНОЕ ОКНО ДУБЛИКАТА */}
+          {duplicatePrompt && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 text-center shadow-2xl">
+                <h3 className="text-base font-bold text-white">Слово уже есть в списке</h3>
+                <p className="text-xs text-slate-300">
+                  Текущий перевод: <span className="text-slate-400">{duplicatePrompt.existingCard.russian}</span>
+                  <br />
+                  Новый вариант: <span className="text-emerald-400">{duplicatePrompt.newRussian}</span>
                 </p>
                 <div className="flex gap-2 pt-2">
-                  <button onClick={() => setDuplicateModal(null)} className="flex-1 py-2.5 text-xs text-slate-400 hover:text-white bg-slate-800 rounded-xl">Отмена</button>
-                  <button onClick={handleConfirmAddTranslation} className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl">
+                  <button type="button" onClick={() => setDuplicatePrompt(null)} className="flex-1 py-2 bg-slate-800 rounded-xl text-xs text-slate-300">
+                    Отмена
+                  </button>
+                  <button type="button" onClick={handleApplyDuplicateTranslation} className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs text-white font-semibold">
                     Добавить вариант
                   </button>
                 </div>
@@ -1010,37 +1633,82 @@
             </div>
           )}
 
-          {editingCard && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 relative">
-                <button onClick={() => setEditingCard(null)} className="absolute top-4 right-4 text-slate-500 hover:text-slate-300"><Icon name="x" className="w-5 h-5" /></button>
-                <h3 className="text-base font-bold text-white mb-4">Редактировать слово</h3>
-                <form onSubmit={handleSaveEditedCard} className="space-y-3">
-                  <input type="text" required value={editingCard.english} onChange={(e) => setEditingCard({ ...editingCard, english: e.target.value })} className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100" />
-                  <input type="text" required value={editingCard.russian} onChange={(e) => setEditingCard({ ...editingCard, russian: e.target.value })} className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100" />
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button type="button" onClick={() => setEditingCard(null)} className="px-3 py-2 text-xs text-slate-400">Отмена</button>
-                    <button type="submit" className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl">Сохранить</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {isBulkAddOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 relative flex flex-col">
-                <button onClick={() => setIsBulkAddOpen(false)} className="absolute top-4 right-4 text-slate-500 hover:text-slate-300"><Icon name="x" className="w-5 h-5" /></button>
-                <h3 className="text-lg font-bold text-white mb-2">Массовая загрузка</h3>
-                <textarea rows={6} value={bulkInput} onChange={(e) => setBulkInput(e.target.value)} placeholder="Слова через перевод (каждое с новой строки)..." className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-100 mb-4 resize-none" />
-                <div className="flex justify-end gap-2">
-                  <button onClick={() => setIsBulkAddOpen(false)} className="px-4 py-2 text-xs text-slate-400">Отмена</button>
-                  <button onClick={handleBulkAddAuto} disabled={isBulkProcessing || !bulkInput.trim()} className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl flex items-center gap-2">Загрузить</button>
+          {/* МОДАЛЬНОЕ ОКНО КЛИКАБЕЛЬНОГО СЛОВА ИЗ ПРИМЕРА */}
+          {selectedTokenModal && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-3 text-center shadow-2xl">
+                <div className="text-lg font-bold text-white">{selectedTokenModal.word}</div>
+                <div className="text-xs font-mono text-indigo-300">{selectedTokenModal.transcription}</div>
+                <div className="text-sm text-emerald-400 font-semibold">{selectedTokenModal.translation}</div>
+                <div className="flex gap-2 pt-2">
+                  <button type="button" onClick={() => setSelectedTokenModal(null)} className="flex-1 py-2 bg-slate-800 rounded-xl text-xs text-slate-300">
+                    Закрыть
+                  </button>
+                  <button type="button" onClick={handleAddTokenToDeck} className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs text-white font-semibold">
+                    Добавить
+                  </button>
                 </div>
               </div>
             </div>
           )}
 
+          {/* МОДАЛЬНОЕ ОКНО СЛОВ ДРУГА */}
+          {selectedFriend && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-white">Слова пользователя {selectedFriend.name}</h3>
+                  <button type="button" onClick={() => setSelectedFriend(null)} className="text-xs text-slate-400 hover:text-white">
+                    Закрыть
+                  </button>
+                </div>
+                <div className="space-y-2 text-xs">
+                  {deck.slice(0, 5).map((sample) => (
+                    <div key={sample.id} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-semibold text-white">{sample.english}</span>
+                        <span className="text-emerald-400 ml-2">{sample.russian}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!deck.some((d) => d.english.toLowerCase() === sample.english.toLowerCase())) {
+                            setDeck((prev) => [{ ...sample, id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` }, ...prev]);
+                            showToast(`Добавлено себе: ${sample.english}`, 'success');
+                          } else {
+                            showToast('Уже есть у вас', 'info');
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold"
+                      >
+                        + Себе
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ПОДТВЕРЖДЕНИЕ ОЧИСТКИ */}
+          {confirmClearOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 text-center shadow-2xl">
+                <h3 className="text-base font-bold text-white">Удалить все слова разом?</h3>
+                <p className="text-xs text-slate-400">
+                  Будут удалены слова ({deck.length}), фразы ({phrases.length}) и выученные карточки ({masteredCards.length}). Сначала сделайте выгрузку JSON, если нужен бэкап.
+                </p>
+                <div className="flex gap-2 pt-2">
+                  <button type="button" onClick={() => setConfirmClearOpen(false)} className="flex-1 py-2 bg-slate-800 rounded-xl text-xs text-slate-300">
+                    Отмена
+                  </button>
+                  <button type="button" onClick={handleClearAllWords} className="flex-1 py-2 bg-red-600 hover:bg-red-500 rounded-xl text-xs text-white font-semibold">
+                    Удалить всё
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       );
     }
