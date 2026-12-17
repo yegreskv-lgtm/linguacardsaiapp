@@ -53,7 +53,7 @@
         exampleEn: 'Finding this quiet cafe was pure serendipity.',
         exampleRu: 'Найти это тихое кафе было чистым везением.',
         formsDetails: null,
-        createdAt: Date.now() - 500000
+        createdAt: Date.now() - 900000
       },
       {
         id: 'w-2',
@@ -67,7 +67,123 @@
           f2: { word: 'went', tr: '[went]' },
           f3: { word: 'gone', tr: '[ɡɒn]' }
         },
+        createdAt: Date.now() - 850000
+      },
+      {
+        id: 'w-3',
+        english: 'take — took — taken',
+        russian: 'брать, взять',
+        transcription: null,
+        exampleEn: 'Take a break and drink some tea.',
+        exampleRu: 'Сделай паузу и попей чаю.',
+        formsDetails: {
+          f1: { word: 'take', tr: '[teɪk]' },
+          f2: { word: 'took', tr: '[tʊk]' },
+          f3: { word: 'taken', tr: '[ˈteɪkən]' }
+        },
+        createdAt: Date.now() - 800000
+      },
+      {
+        id: 'w-4',
+        english: 'make — made — made',
+        russian: 'делать, готовить',
+        transcription: null,
+        exampleEn: 'I will make breakfast in ten minutes.',
+        exampleRu: 'Я приготовлю завтрак через десять минут.',
+        formsDetails: {
+          f1: { word: 'make', tr: '[meɪk]' },
+          f2: { word: 'made', tr: '[meɪd]' },
+          f3: { word: 'made', tr: '[meɪd]' }
+        },
+        createdAt: Date.now() - 750000
+      },
+      {
+        id: 'w-5',
+        english: 'find — found — found',
+        russian: 'находить',
+        transcription: null,
+        exampleEn: 'We found a good parking spot nearby.',
+        exampleRu: 'Мы нашли хорошее место для парковки рядом.',
+        formsDetails: {
+          f1: { word: 'find', tr: '[faɪnd]' },
+          f2: { word: 'found', tr: '[faʊnd]' },
+          f3: { word: 'found', tr: '[faʊnd]' }
+        },
+        createdAt: Date.now() - 700000
+      },
+      {
+        id: 'w-6',
+        english: 'spend — spent — spent',
+        russian: 'тратить, проводить время',
+        transcription: null,
+        exampleEn: 'We spent a great day in the mountains.',
+        exampleRu: 'Мы отлично провели день в горах.',
+        formsDetails: {
+          f1: { word: 'spend', tr: '[spend]' },
+          f2: { word: 'spent', tr: '[spent]' },
+          f3: { word: 'spent', tr: '[spent]' }
+        },
+        createdAt: Date.now() - 650000
+      },
+      {
+        id: 'w-7',
+        english: 'coffee',
+        russian: 'кофе',
+        transcription: '[ˈkɒfi]',
+        exampleEn: 'Let us grab a coffee before work.',
+        exampleRu: 'Давай выпьем кофе перед работой.',
+        formsDetails: null,
+        createdAt: Date.now() - 600000
+      },
+      {
+        id: 'w-8',
+        english: 'weather',
+        russian: 'погода',
+        transcription: '[ˈweðə]',
+        exampleEn: 'The weather is warm and sunny today.',
+        exampleRu: 'Сегодня тёплая и солнечная погода.',
+        formsDetails: null,
+        createdAt: Date.now() - 550000
+      },
+      {
+        id: 'w-9',
+        english: 'schedule',
+        russian: 'расписание, график',
+        transcription: '[ˈʃedjuːl]',
+        exampleEn: 'My schedule is busy this week.',
+        exampleRu: 'На этой неделе у меня плотный график.',
+        formsDetails: null,
+        createdAt: Date.now() - 500000
+      },
+      {
+        id: 'w-10',
+        english: 'neighbor',
+        russian: 'сосед',
+        transcription: '[ˈneɪbə]',
+        exampleEn: 'Our neighbor helped us carry the bags.',
+        exampleRu: 'Наш сосед помог нам донести сумки.',
+        formsDetails: null,
+        createdAt: Date.now() - 450000
+      },
+      {
+        id: 'w-11',
+        english: 'grocery',
+        russian: 'продукты, бакалея',
+        transcription: '[ˈɡrəʊsəri]',
+        exampleEn: 'I need to buy grocery items on the way home.',
+        exampleRu: 'Мне нужно купить продукты по пути домой.',
+        formsDetails: null,
         createdAt: Date.now() - 400000
+      },
+      {
+        id: 'w-12',
+        english: 'convenient',
+        russian: 'удобный',
+        transcription: '[kənˈviːniənt]',
+        exampleEn: 'That time is very convenient for me.',
+        exampleRu: 'Это время мне очень удобно.',
+        formsDetails: null,
+        createdAt: Date.now() - 350000
       }
     ];
 
@@ -81,10 +197,20 @@
         exampleRu: 'Извините, не подскажете, как найти вокзал?',
         formsDetails: null,
         createdAt: Date.now() - 300000
+      },
+      {
+        id: 'p-2',
+        english: 'Let us grab a quick coffee.',
+        russian: 'Давай быстро выпьем кофе.',
+        transcription: '[let ʌs ɡræb ə kwɪk ˈkɒfi]',
+        exampleEn: 'Let us grab a quick coffee before we leave.',
+        exampleRu: 'Давай быстро выпьем кофе перед выходом.',
+        formsDetails: null,
+        createdAt: Date.now() - 250000
       }
     ];
 
-    function expandTo100(basePairs, topicTitle) {
+    function expandTo100(basePairs) {
       const result = [];
       for (let i = 0; i < 100; i++) {
         const base = basePairs[i % basePairs.length];
@@ -117,7 +243,7 @@
           { en: 'Is it far to walk?', ru: 'Далеко идти пешком?' },
           { en: 'A window seat, please.', ru: 'Место у окна, пожалуйста.' },
           { en: 'Enjoy your trip!', ru: 'Хорошей поездки!' }
-        ], 'Путешествия')
+        ])
       },
       {
         id: 'food',
@@ -134,7 +260,7 @@
           { en: 'Everything was delicious.', ru: 'Всё было очень вкусно.' },
           { en: 'Can I pay by card?', ru: 'Можно оплатить картой?' },
           { en: 'Keep the change.', ru: 'Сдачи не надо.' }
-        ], 'Питание и ресторан')
+        ])
       },
       {
         id: 'home',
@@ -151,7 +277,7 @@
           { en: 'Dinner is ready.', ru: 'Ужин готов.' },
           { en: 'Let us open the balcony.', ru: 'Давай откроем балкон.' },
           { en: 'See you in the kitchen.', ru: 'Увидимся на кухне.' }
-        ], 'Дом и квартира')
+        ])
       },
       {
         id: 'shopping',
@@ -168,7 +294,7 @@
           { en: 'Can I get a receipt?', ru: 'Можно чек?' },
           { en: 'It fits really well.', ru: 'Отлично сидит.' },
           { en: 'Cash or card?', ru: 'Наличными или картой?' }
-        ], 'Покупки и магазин')
+        ])
       },
       {
         id: 'health',
@@ -185,7 +311,7 @@
           { en: 'Drink more warm water.', ru: 'Пей больше тёплой воды.' },
           { en: 'I need to rest a bit.', ru: 'Мне нужно немного отдохнуть.' },
           { en: 'Thank you for your help.', ru: 'Спасибо за помощь.' }
-        ], 'Здоровье и аптека')
+        ])
       },
       {
         id: 'work',
@@ -202,7 +328,7 @@
           { en: 'See you tomorrow morning.', ru: 'Увидимся завтра утром.' },
           { en: 'We finished early today.', ru: 'Сегодня закончили пораньше.' },
           { en: 'Let us review this together.', ru: 'Давай разберём это вместе.' }
-        ], 'Работа и учёба')
+        ])
       }
     ];
 
@@ -245,11 +371,6 @@
       item.v3.split('/').forEach((part) => { REVERSE_IRREGULAR[part.trim().toLowerCase()] = v1; });
     });
 
-    const SAMPLE_FRIENDS = [
-      { id: 'anna_k', name: 'Анна', wordsCount: 148, masteredCount: 82 },
-      { id: 'dmitry_m', name: 'Дмитрий', wordsCount: 96, masteredCount: 41 }
-    ];
-
     function formatTranscription(text) {
       const cleaned = (text || '').replace(/[^a-zA-Z']/g, '').trim();
       if (!cleaned) return '[—]';
@@ -267,89 +388,103 @@
       }
     }
 
-    // Генератор живых коротких бытовых предложений из изучаемых слов
+    // Генерация коротких естественных бытовых фраз из слов колоды
     function buildNaturalPhrasesFromDeck(wordDeck) {
+      if (!Array.isArray(wordDeck) || wordDeck.length === 0) return [];
+
       const entries = wordDeck.map((card) => {
-        const baseEn = card.formsDetails ? card.formsDetails.f1.word : card.english.split('—')[0].trim();
+        const baseEn = (card.formsDetails ? card.formsDetails.f1.word : card.english.split('—')[0]).trim();
         const pastEn = card.formsDetails ? card.formsDetails.f2.word.split('/')[0].trim() : `${baseEn}ed`;
-        const ruShort = (card.russian || '').split(',')[0].trim().toLowerCase();
-        return {
-          baseEn,
-          pastEn,
-          ruShort,
-          isVerb: Boolean(card.formsDetails) || /^(to\s+)?(go|come|take|make|do|get|have|see|know|find|meet|buy|drink|eat|read|write|speak|think|leave|spend|give|build|break|bring|learn|walk|work|help|need|want|like|try|start|open|close)/i.test(baseEn)
-        };
+        const ruFirst = (card.russian || '').split(/[,/]/)[0].trim().toLowerCase();
+        const isVerb = Boolean(card.formsDetails) || Object.prototype.hasOwnProperty.call(IRREGULAR_VERBS, baseEn.toLowerCase()) ||
+          /^(go|come|take|make|do|get|have|see|know|find|meet|buy|drink|eat|read|write|speak|think|leave|spend|give|build|break|bring|learn|walk|work|help|need|want|like|try|start|open|close|grab)$/i.test(baseEn);
+        return { baseEn, pastEn, ruFirst, isVerb };
       });
 
       const generated = [];
       const seenEn = new Set();
 
-      const pushPhrase = (en, ru) => {
-        const cleanEn = en.trim();
+      const addPhrase = (en, ru) => {
+        const cleanEn = String(en || '').trim();
+        const cleanRu = String(ru || '').trim();
         if (!cleanEn || seenEn.has(cleanEn.toLowerCase())) return;
         seenEn.add(cleanEn.toLowerCase());
         generated.push({
           id: `p-gen-${Date.now()}-${generated.length}-${Math.random().toString(36).slice(2, 6)}`,
           english: cleanEn,
-          russian: ru.trim(),
+          russian: cleanRu,
           transcription: formatTranscription(cleanEn),
           exampleEn: cleanEn,
-          exampleRu: ru.trim(),
+          exampleRu: cleanRu,
           formsDetails: null,
           createdAt: Date.now() - generated.length * 100
         });
       };
 
       const verbs = entries.filter((e) => e.isVerb);
-      const nounsOrAdj = entries.filter((e) => !e.isVerb);
+      const others = entries.filter((e) => !e.isVerb);
 
-      // Комбинируем глагол + существительное/слово в бытовые короткие реплики
-      for (let i = 0; i < verbs.length; i++) {
-        const v = verbs[i];
-        const obj = nounsOrAdj[i % Math.max(1, nounsOrAdj.length)];
+      const templatesByVerb = {
+        go: [
+          ['Let us go for a walk now.', 'Пойдём сейчас погуляем.'],
+          ['We went home early yesterday.', 'Вчера мы рано пошли домой.']
+        ],
+        come: [
+          ['Come over for coffee later.', 'Заходи позже на кофе.'],
+          ['Are you coming home soon?', 'Ты скоро идёшь домой?']
+        ],
+        take: [
+          ['Take a short break now.', 'Сделай сейчас короткий перерыв.'],
+          ['I took an umbrella with me.', 'Я взял с собой зонт.']
+        ],
+        make: [
+          ['I will make tea in a minute.', 'Я сейчас заварю чай.'],
+          ['We made a simple plan.', 'Мы составили простой план.']
+        ],
+        find: [
+          ['We found a great spot nearby.', 'Мы нашли отличное место рядом.'],
+          ['Did you find your keys?', 'Ты нашёл свои ключи?']
+        ],
+        spend: [
+          ['We spent a nice day outside.', 'Мы хорошо провели день на улице.'],
+          ['Do not spend too much today.', 'Не трать сегодня слишком много.']
+        ],
+        have: [
+          ['Do you have time for a quick coffee?', 'У тебя есть время быстро выпить кофе?'],
+          ['We had a busy morning.', 'У нас было насыщенное утро.']
+        ]
+      };
 
-        if (v.baseEn.toLowerCase() === 'go') {
-          pushPhrase('Let us go for a walk now.', 'Пойдём сейчас погуляем.');
-          pushPhrase('We went home early yesterday.', 'Вчера мы рано пошли домой.');
-        } else if (v.baseEn.toLowerCase() === 'come') {
-          pushPhrase('Come over for coffee later.', 'Заходи позже на кофе.');
-        } else if (v.baseEn.toLowerCase() === 'take') {
-          pushPhrase('Take a break and rest a bit.', 'Сделай паузу и немного отдохни.');
-        } else if (v.baseEn.toLowerCase() === 'make') {
-          pushPhrase('I will make tea in a minute.', 'Я сейчас заварю чай.');
-        } else if (v.baseEn.toLowerCase() === 'have') {
-          pushPhrase('Do you have time for a quick chat?', 'У тебя есть время быстро поболтать?');
-        } else if (v.baseEn.toLowerCase() === 'find') {
-          pushPhrase('We found a great spot nearby.', 'Мы нашли отличное место рядом.');
-        } else if (v.baseEn.toLowerCase() === 'spend') {
-          pushPhrase('We spent a nice day outside.', 'Мы хорошо провели день на улице.');
+      verbs.forEach((v, idx) => {
+        const key = v.baseEn.toLowerCase();
+        if (templatesByVerb[key]) {
+          templatesByVerb[key].forEach(([en, ru]) => addPhrase(en, ru));
         } else {
-          pushPhrase(`Let us ${v.baseEn.toLowerCase()} together today.`, `Давай сегодня вместе (${v.ruShort}).`);
-          pushPhrase(`I ${v.pastEn.toLowerCase()} it this morning.`, `Я сделал это сегодня утром (${v.ruShort}).`);
+          addPhrase(`Let us ${key} together today.`, `Давай сегодня вместе (${v.ruFirst}).`);
+          addPhrase(`I ${v.pastEn.toLowerCase()} it this morning.`, `Я сделал это сегодня утром (${v.ruFirst}).`);
         }
 
-        if (obj) {
-          pushPhrase(
-            `I want to ${v.baseEn.toLowerCase()} ${obj.baseEn.toLowerCase()} today.`,
-            `Хочу сегодня (${v.ruShort} / ${obj.ruShort}).`
+        const partner = others[idx % Math.max(1, others.length)];
+        if (partner && partner.baseEn.toLowerCase() !== key) {
+          addPhrase(
+            `We can ${key} with ${partner.baseEn.toLowerCase()} today.`,
+            `Можем сегодня сделать это с учётом (${v.ruFirst} / ${partner.ruFirst}).`
           );
         }
-      }
+      });
 
-      // Короткие бытовые фразы с существительными/прилагательными
-      for (let j = 0; j < nounsOrAdj.length; j++) {
-        const item = nounsOrAdj[j];
-        const nextItem = nounsOrAdj[(j + 1) % nounsOrAdj.length];
-        pushPhrase(`That was real ${item.baseEn.toLowerCase()}.`, `Это был настоящий момент (${item.ruShort}).`);
-        if (nextItem && nextItem.baseEn !== item.baseEn) {
-          pushPhrase(
+      others.forEach((item, idx) => {
+        const nextItem = others[(idx + 1) % others.length];
+        addPhrase(`That feels very ${item.baseEn.toLowerCase()}.`, `Это звучит очень по делу (${item.ruFirst}).`);
+        if (nextItem && nextItem.baseEn.toLowerCase() !== item.baseEn.toLowerCase()) {
+          addPhrase(
             `${item.baseEn} and ${nextItem.baseEn} matter every day.`,
-            `${item.ruShort} и ${nextItem.ruShort} важны каждый день.`
+            `${item.ruFirst} и ${nextItem.ruFirst} важны каждый день.`
           );
         }
-      }
+      });
 
-      return generated.slice(0, 12);
+      return generated.slice(0, 16);
     }
 
     function App() {
@@ -357,11 +492,9 @@
       const [deck, setDeck] = useState(() => readStorageArray('lingua_deck', INITIAL_WORDS));
       const [phrases, setPhrases] = useState(() => readStorageArray('lingua_phrases', INITIAL_PHRASES));
       const [masteredCards, setMasteredCards] = useState(() => readStorageArray('lingua_mastered', []));
-      const [friends, setFriends] = useState(() => readStorageArray('lingua_friends', SAMPLE_FRIENDS));
-      const [selectedFriend, setSelectedFriend] = useState(null);
 
-      // На первой странице при входе открываются настройки
-      const [activeTab, setActiveTab] = useState('settings');
+      // Первый экран при входе — «Главная»
+      const [activeTab, setActiveTab] = useState('home');
       const [modeScope, setModeScope] = useState('words'); // 'words' | 'phrases'
 
       const [newWordInput, setNewWordInput] = useState('');
@@ -386,7 +519,6 @@
       const [selectedVoiceURI, setSelectedVoiceURI] = useState(() => localStorage.getItem('lingua_voice') || '');
       const [speechStatus, setSpeechStatus] = useState('');
       const [isListening, setIsListening] = useState(false);
-      const [friendInviteInput, setFriendInviteInput] = useState('');
 
       const quickInputRef = useRef(null);
 
@@ -413,10 +545,6 @@
       }, [masteredCards]);
 
       useEffect(() => {
-        localStorage.setItem('lingua_friends', JSON.stringify(friends));
-      }, [friends]);
-
-      useEffect(() => {
         if (selectedVoiceURI) localStorage.setItem('lingua_voice', selectedVoiceURI);
       }, [selectedVoiceURI]);
 
@@ -434,21 +562,28 @@
         window.speechSynthesis.onvoiceschanged = loadVoices;
       }, [selectedVoiceURI]);
 
-      useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const followId = params.get('follow') || params.get('invite');
-        if (followId) {
-          setFriends((prev) => {
-            if (prev.some((f) => f.id === followId)) return prev;
-            return [...prev, { id: followId, name: followId, wordsCount: 24, masteredCount: 5 }];
-          });
-          showToast(`Добавлен контакт по ссылке: ${followId}`, 'success');
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }, []);
-
       const activeCollection = modeScope === 'phrases' ? phrases : deck;
       const setActiveCollection = modeScope === 'phrases' ? setPhrases : setDeck;
+
+      const runPhraseGeneration = (sourceDeck = deck, notify = true) => {
+        const generated = buildNaturalPhrasesFromDeck(sourceDeck);
+        if (generated.length === 0) {
+          if (notify) showToast('Сначала добавьте слова в раздел «Слова»', 'info');
+          return;
+        }
+        setPhrases((prev) => {
+          const existingSet = new Set(prev.map((p) => p.english.toLowerCase()));
+          const fresh = generated.filter((g) => !existingSet.has(g.english.toLowerCase()));
+          const toAdd = fresh.length > 0 ? fresh : generated.slice(0, 4).map((g, i) => ({
+            ...g,
+            id: `p-regen-${Date.now()}-${i}`
+          }));
+          if (notify) {
+            showToast(`Сгенерировано фраз из слов: ${toAdd.length}`, 'success');
+          }
+          return [...toAdd, ...prev];
+        });
+      };
 
       useEffect(() => {
         const masteredIds = new Set(masteredCards.map((m) => m.id));
@@ -672,20 +807,6 @@
         }
       };
 
-      const handleGeneratePhrasesFromDeck = () => {
-        if (deck.length === 0) {
-          showToast('Сначала добавьте слова в раздел «Слова»', 'info');
-          return;
-        }
-        const generated = buildNaturalPhrasesFromDeck(deck);
-        setPhrases((prev) => {
-          const existingSet = new Set(prev.map((p) => p.english.toLowerCase()));
-          const fresh = generated.filter((g) => !existingSet.has(g.english.toLowerCase()));
-          return [...fresh, ...prev];
-        });
-        showToast('Сгенерированы короткие бытовые фразы из ваших слов', 'success');
-      };
-
       const handleApplyDuplicateTranslation = () => {
         if (!duplicatePrompt) return;
         const updater = (list) => list.map((item) => (
@@ -835,8 +956,7 @@
           username,
           deck,
           phrases,
-          masteredCards,
-          friends
+          masteredCards
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -863,7 +983,6 @@
               if (Array.isArray(parsed.deck)) setDeck(parsed.deck);
               if (Array.isArray(parsed.phrases)) setPhrases(parsed.phrases);
               if (Array.isArray(parsed.masteredCards)) setMasteredCards(parsed.masteredCards);
-              if (Array.isArray(parsed.friends)) setFriends(parsed.friends);
               if (typeof parsed.username === 'string' && parsed.username.trim()) {
                 setUsername(parsed.username.trim());
               }
@@ -936,6 +1055,14 @@
         setSelectedTokenModal(null);
       };
 
+      const openPhrasesSection = () => {
+        setModeScope('phrases');
+        setActiveTab('deck');
+        if (deck.length > 0 && phrases.length <= 2) {
+          runPhraseGeneration(deck, false);
+        }
+      };
+
       const filteredItems = useMemo(() => {
         const q = searchTerm.trim().toLowerCase();
         if (!q) return activeCollection;
@@ -957,24 +1084,18 @@
         );
       }, [masteredCards, searchTerm]);
 
-      const leaderboard = useMemo(() => {
-        const me = {
-          id: 'self',
-          name: `${username} (Вы)`,
-          wordsCount: deck.length + phrases.length,
-          masteredCount: masteredCards.length
-        };
-        return [me, ...friends].sort((a, b) => b.masteredCount - a.masteredCount);
-      }, [username, deck.length, phrases.length, masteredCards.length, friends]);
+      const isWordOrPhraseWorkspace = activeTab === 'study' || activeTab === 'deck' || activeTab === 'verbs' || activeTab === 'mastered';
 
-      const inviteLink = `${window.location.origin}${window.location.pathname}?follow=${encodeURIComponent(username || 'user')}`;
-
-      const copyInviteLink = async () => {
-        try {
-          await navigator.clipboard.writeText(inviteLink);
-          showToast('Ссылка для приглашения скопирована', 'success');
-        } catch {
-          showToast('Скопируйте ссылку из поля ниже', 'info');
+      const handleBackNav = () => {
+        if (activeTab === 'home') return;
+        if (activeTab === 'settings' || activeTab === 'situations') {
+          setActiveTab('home');
+          return;
+        }
+        if (activeTab !== 'deck') {
+          setActiveTab('deck');
+        } else {
+          setActiveTab('home');
         }
       };
 
@@ -1018,10 +1139,10 @@
                 </div>
                 <div>
                   <div className="font-bold text-sm sm:text-base text-white leading-tight">
-                    LinguaCards — {activeTab === 'settings' ? 'Настройки' : activeTab === 'home' ? 'Главный экран' : modeScope === 'phrases' ? 'Фразы' : 'Слова'}
+                    LinguaCards — {activeTab === 'home' ? 'Главная' : activeTab === 'settings' ? 'Настройки' : activeTab === 'situations' ? 'Ситуации' : modeScope === 'phrases' ? 'Фразы' : 'Слова'}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Профиль: <span className="text-emerald-400 font-semibold">{username}</span> · Слов: {deck.length} · Выучено: {masteredCards.length}
+                    {username} · Слов: {deck.length} · Фраз: {phrases.length} · Выучено: {masteredCards.length}
                   </div>
                 </div>
               </button>
@@ -1037,7 +1158,7 @@
             </div>
           </header>
 
-          {activeTab !== 'settings' && activeTab !== 'home' && activeTab !== 'situations' && activeTab !== 'friends' && (
+          {isWordOrPhraseWorkspace && (
             <div className="bg-slate-900/50 border-b border-slate-800/70 px-4 py-3">
               <form onSubmit={handleSingleAdd} className="max-w-3xl mx-auto flex flex-col sm:flex-row gap-2">
                 <input
@@ -1048,7 +1169,7 @@
                   placeholder={modeScope === 'phrases' ? 'Введите фразу или пару «EN — RU»...' : 'Введите слово, глагол (например: come) или пару...'}
                   className="flex-grow px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                 />
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <button
                     type="submit"
                     disabled={isAdding || !newWordInput.trim()}
@@ -1059,10 +1180,10 @@
                   {modeScope === 'phrases' && (
                     <button
                       type="button"
-                      onClick={handleGeneratePhrasesFromDeck}
+                      onClick={() => runPhraseGeneration(deck, true)}
                       className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-semibold"
                     >
-                      Из слов
+                      Сгенерировать из слов
                     </button>
                   )}
                   <button
@@ -1078,20 +1199,72 @@
           )}
 
           <main className="flex-grow max-w-4xl w-full mx-auto px-4 py-5">
-            {/* ПЕРВЫЙ ЭКРАН ПРИ ВХОДЕ: НАСТРОЙКИ */}
+            {/* ГЛАВНАЯ СТРАНИЦА */}
+            {activeTab === 'home' && (
+              <div className="max-w-xl mx-auto space-y-3">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Слова</h2>
+                    <p className="text-xs text-slate-400">Карточки, библиотека слов и неправильные глаголы ({deck.length})</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setModeScope('words'); setActiveTab('deck'); }}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Фразы</h2>
+                    <p className="text-xs text-slate-400">Короткие бытовые предложения из ваших слов ({phrases.length})</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openPhrasesSection}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Ситуации</h2>
+                    <p className="text-xs text-slate-400">6 жизненных тем по 100 бытовых предложений в каждой</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('situations')}
+                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Перейти
+                  </button>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white">Настройки</h2>
+                    <p className="text-xs text-slate-400">Профиль, экспорт и импорт JSON, голос и очистка</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold"
+                  >
+                    Открыть
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* НАСТРОЙКИ */}
             {activeTab === 'settings' && (
               <div className="max-w-xl mx-auto space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white">Настройки</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('home')}
-                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
-                    >
-                      Продолжить
-                    </button>
-                  </div>
+                  <h2 className="text-lg font-bold text-white">Настройки</h2>
 
                   <div>
                     <label className="block text-xs text-slate-400 mb-1">Имя пользователя</label>
@@ -1161,53 +1334,6 @@
               </div>
             )}
 
-            {/* ГЛАВНЫЙ ЭКРАН ВЫБОРА РАЗДЕЛА */}
-            {activeTab === 'home' && (
-              <div className="max-w-xl mx-auto space-y-3">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-white">Слова</h2>
-                    <p className="text-xs text-slate-400">Карточки, библиотека слов и неправильные глаголы ({deck.length})</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => { setModeScope('words'); setActiveTab('study'); }}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Открыть
-                  </button>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-white">Фразы</h2>
-                    <p className="text-xs text-slate-400">Короткие бытовые предложения из ваших слов ({phrases.length})</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => { setModeScope('phrases'); setActiveTab('study'); }}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Открыть
-                  </button>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-white">Ситуации</h2>
-                    <p className="text-xs text-slate-400">6 жизненных тем по 100 бытовых предложений в каждой</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('situations')}
-                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Перейти
-                  </button>
-                </div>
-              </div>
-            )}
-
             {/* УЧЕБА */}
             {activeTab === 'study' && (
               <div className="max-w-lg mx-auto space-y-4">
@@ -1217,7 +1343,7 @@
                   </span>
                   <div className="flex items-center gap-3">
                     {modeScope === 'phrases' && (
-                      <button type="button" onClick={handleGeneratePhrasesFromDeck} className="text-emerald-400 hover:text-emerald-300 font-semibold">
+                      <button type="button" onClick={() => runPhraseGeneration(deck, true)} className="text-emerald-400 hover:text-emerald-300 font-semibold">
                         Сгенерировать из слов
                       </button>
                     )}
@@ -1371,14 +1497,14 @@
             {activeTab === 'deck' && (
               <div className="space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <h2 className="text-base font-bold text-white">
                       {modeScope === 'phrases' ? 'Библиотека фраз' : 'Библиотека слов'} ({filteredItems.length})
                     </h2>
                     {modeScope === 'phrases' && (
                       <button
                         type="button"
-                        onClick={handleGeneratePhrasesFromDeck}
+                        onClick={() => runPhraseGeneration(deck, true)}
                         className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"
                       >
                         Сгенерировать из слов
@@ -1587,89 +1713,26 @@
                 ))}
               </div>
             )}
-
-            {/* ДРУЗЬЯ И РЕЙТИНГ */}
-            {activeTab === 'friends' && (
-              <div className="space-y-4">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                  <h2 className="text-base font-bold text-white">Приглашение и рейтинг</h2>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={inviteLink}
-                      className="flex-grow px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-300"
-                    />
-                    <button
-                      type="button"
-                      onClick={copyInviteLink}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
-                    >
-                      Копировать ссылку
-                    </button>
-                  </div>
-
-                  <div className="flex gap-2 pt-1">
-                    <input
-                      type="text"
-                      value={friendInviteInput}
-                      onChange={(e) => setFriendInviteInput(e.target.value)}
-                      placeholder="Логин друга для добавления..."
-                      className="flex-grow px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const clean = friendInviteInput.trim();
-                        if (!clean) return;
-                        if (!friends.some((f) => f.id === clean)) {
-                          setFriends((prev) => [...prev, { id: clean, name: clean, wordsCount: 40, masteredCount: 12 }]);
-                        }
-                        setFriendInviteInput('');
-                        showToast(`Добавлен в рейтинг: ${clean}`, 'success');
-                      }}
-                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded-xl text-xs font-semibold"
-                    >
-                      Добавить
-                    </button>
-                  </div>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
-                  <h3 className="text-sm font-bold text-white">Рейтинг</h3>
-                  {leaderboard.map((person, idx) => (
-                    <div key={person.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                      <div>
-                        <span className="font-bold text-blue-400 mr-2">#{idx + 1}</span>
-                        <span className="font-semibold text-white">{person.name}</span>
-                        <span className="text-slate-400 ml-2">Слов: {person.wordsCount} · Выучено: {person.masteredCount}</span>
-                      </div>
-                      {person.id !== 'self' && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedFriend(person)}
-                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold"
-                        >
-                          Слова друга
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </main>
 
-          {/* НИЖНЕЕ МЕНЮ (БЕЗ ВКЛАДКИ «НАСТРОЙКИ») */}
+          {/* НИЖНИЙ БАР: «Главная» и «Назад» всегда; остальные кнопки — только внутри «Слова» и «Фразы» */}
           <nav className="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-1 py-2 pb-safe">
             <div className="max-w-4xl mx-auto flex items-center justify-around text-[10px]">
-              {[
-                { id: 'home', label: 'Главная' },
+              <button
+                type="button"
+                onClick={() => setActiveTab('home')}
+                className={`flex-1 py-1.5 px-1 rounded-xl font-semibold transition-colors ${
+                  activeTab === 'home' ? 'bg-blue-600/20 text-blue-400' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Главная
+              </button>
+
+              {isWordOrPhraseWorkspace && [
                 { id: 'study', label: 'Учеба' },
-                { id: 'deck', label: `Слова (${activeCollection.length})` },
+                { id: 'deck', label: modeScope === 'phrases' ? `Фразы (${phrases.length})` : `Слова (${deck.length})` },
                 { id: 'verbs', label: `Глаголы (${irregularItems.length})` },
-                { id: 'mastered', label: `Выучено (${masteredCards.length})` },
-                { id: 'friends', label: 'Друзья' }
+                { id: 'mastered', label: `Выучено (${masteredCards.length})` }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1682,6 +1745,14 @@
                   {tab.label}
                 </button>
               ))}
+
+              <button
+                type="button"
+                onClick={handleBackNav}
+                className="flex-1 py-1.5 px-1 rounded-xl font-semibold text-slate-300 hover:text-white transition-colors"
+              >
+                Назад
+              </button>
             </div>
           </nav>
 
@@ -1848,44 +1919,6 @@
                   <button type="button" onClick={handleAddTokenToDeck} className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs text-white font-semibold">
                     Добавить
                   </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* МОДАЛЬНОЕ ОКНО СЛОВ ДРУГА */}
-          {selectedFriend && (
-            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-white">Слова пользователя {selectedFriend.name}</h3>
-                  <button type="button" onClick={() => setSelectedFriend(null)} className="text-xs text-slate-400 hover:text-white">
-                    Закрыть
-                  </button>
-                </div>
-                <div className="space-y-2 text-xs">
-                  {deck.slice(0, 5).map((sample) => (
-                    <div key={sample.id} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="font-semibold text-white">{sample.english}</span>
-                        <span className="text-emerald-400 ml-2">{sample.russian}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!deck.some((d) => d.english.toLowerCase() === sample.english.toLowerCase())) {
-                            setDeck((prev) => [{ ...sample, id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` }, ...prev]);
-                            showToast(`Добавлено себе: ${sample.english}`, 'success');
-                          } else {
-                            showToast('Уже есть у вас', 'info');
-                          }
-                        }}
-                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold"
-                      >
-                        + Себе
-                      </button>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>
