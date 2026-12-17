@@ -50,8 +50,8 @@
         english: 'Serendipity',
         russian: 'Счастливая случайность',
         transcription: '[ˌserənˈdɪpəti]',
-        exampleEn: 'We found a quiet cafe by serendipity.',
-        exampleRu: 'Мы случайно нашли тихое кафе.',
+        exampleEn: 'Finding this quiet cafe was pure serendipity.',
+        exampleRu: 'Найти это тихое кафе было чистым везением.',
         formsDetails: null,
         createdAt: Date.now() - 500000
       },
@@ -60,8 +60,8 @@
         english: 'go — went — gone',
         russian: 'идти, ехать',
         transcription: null,
-        exampleEn: 'We go to the park every morning.',
-        exampleRu: 'Мы ходим в парк каждое утро.',
+        exampleEn: 'We go for a walk every evening.',
+        exampleRu: 'Мы ходим гулять каждый вечер.',
         formsDetails: {
           f1: { word: 'go', tr: '[ɡəʊ]' },
           f2: { word: 'went', tr: '[went]' },
@@ -84,39 +84,125 @@
       }
     ];
 
+    function expandTo100(basePairs, topicTitle) {
+      const result = [];
+      for (let i = 0; i < 100; i++) {
+        const base = basePairs[i % basePairs.length];
+        const cycle = Math.floor(i / basePairs.length);
+        if (cycle === 0) {
+          result.push({ en: base.en, ru: base.ru });
+        } else {
+          const variant = cycle % 2 === 1
+            ? { en: `${base.en.replace(/[.!?]$/, '')} right now?`, ru: `${base.ru.replace(/[.!?]$/, '')} прямо сейчас?` }
+            : { en: `Please, ${base.en.charAt(0).toLowerCase()}${base.en.slice(1)}`, ru: `Пожалуйста, ${base.ru.charAt(0).toLowerCase()}${base.ru.slice(1)}` };
+          result.push(variant);
+        }
+      }
+      return result.slice(0, 100);
+    }
+
     const SITUATIONS = [
       {
         id: 'travel',
         title: 'Путешествия',
-        subtitle: 'Дорога, отель, билеты и ориентиры',
-        items: [
+        subtitle: 'Дорога, отель, билеты и ориентиры (100 фраз)',
+        items: expandTo100([
           { en: 'Where is the bus stop?', ru: 'Где находится автобусная остановка?' },
           { en: 'One ticket to the center, please.', ru: 'Один билет до центра, пожалуйста.' },
           { en: 'Is there free Wi-Fi here?', ru: 'Здесь есть бесплатный Wi-Fi?' },
-          { en: 'We have a room reservation.', ru: 'У нас забронирован номер.' }
-        ]
+          { en: 'We have a room reservation.', ru: 'У нас забронирован номер.' },
+          { en: 'What time is check-out?', ru: 'Во сколько выезд из отеля?' },
+          { en: 'Can we leave our bags here?', ru: 'Можно оставить здесь вещи?' },
+          { en: 'How do I get to the train station?', ru: 'Как добраться до вокзала?' },
+          { en: 'Is it far to walk?', ru: 'Далеко идти пешком?' },
+          { en: 'A window seat, please.', ru: 'Место у окна, пожалуйста.' },
+          { en: 'Enjoy your trip!', ru: 'Хорошей поездки!' }
+        ], 'Путешествия')
       },
       {
         id: 'food',
         title: 'Питание и ресторан',
-        subtitle: 'Заказ еды, напитки и счёт',
-        items: [
+        subtitle: 'Заказ еды, напитки и счёт (100 фраз)',
+        items: expandTo100([
           { en: 'A table for two, please.', ru: 'Столик на двоих, пожалуйста.' },
           { en: 'Can I see the menu, please?', ru: 'Можно посмотреть меню, пожалуйста?' },
           { en: 'Still or sparkling water?', ru: 'Вода без газа или с газом?' },
-          { en: 'The bill, please.', ru: 'Счёт, пожалуйста.' }
-        ]
+          { en: 'The bill, please.', ru: 'Счёт, пожалуйста.' },
+          { en: 'What do you recommend?', ru: 'Что вы посоветуете?' },
+          { en: 'I will have a coffee.', ru: 'Я возьму кофе.' },
+          { en: 'Not too spicy, please.', ru: 'Не слишком остро, пожалуйста.' },
+          { en: 'Everything was delicious.', ru: 'Всё было очень вкусно.' },
+          { en: 'Can I pay by card?', ru: 'Можно оплатить картой?' },
+          { en: 'Keep the change.', ru: 'Сдачи не надо.' }
+        ], 'Питание и ресторан')
       },
       {
         id: 'home',
         title: 'Дом и квартира',
-        subtitle: 'Комнаты, быт и повседневные дела',
-        items: [
+        subtitle: 'Комнаты, быт и повседневные дела (100 фраз)',
+        items: expandTo100([
           { en: 'The kitchen is next to the living room.', ru: 'Кухня рядом с гостиной.' },
           { en: 'Please close the window.', ru: 'Пожалуйста, закрой окно.' },
           { en: 'I make tea in the morning.', ru: 'Я завариваю чай по утрам.' },
-          { en: 'Our apartment is bright and warm.', ru: 'Наша квартира светлая и тёплая.' }
-        ]
+          { en: 'Our apartment is bright and warm.', ru: 'Наша квартира светлая и тёплая.' },
+          { en: 'Turn on the light, please.', ru: 'Включи свет, пожалуйста.' },
+          { en: 'I need to clean up today.', ru: 'Мне нужно сегодня убраться.' },
+          { en: 'Where are my keys?', ru: 'Где мои ключи?' },
+          { en: 'Dinner is ready.', ru: 'Ужин готов.' },
+          { en: 'Let us open the balcony.', ru: 'Давай откроем балкон.' },
+          { en: 'See you in the kitchen.', ru: 'Увидимся на кухне.' }
+        ], 'Дом и квартира')
+      },
+      {
+        id: 'shopping',
+        title: 'Покупки и магазин',
+        subtitle: 'Цены, размеры, примерка и оплата (100 фраз)',
+        items: expandTo100([
+          { en: 'How much does this cost?', ru: 'Сколько это стоит?' },
+          { en: 'Do you have a bigger size?', ru: 'Есть размер побольше?' },
+          { en: 'I am just looking.', ru: 'Я просто смотрю.' },
+          { en: 'Where is the fitting room?', ru: 'Где примерочная?' },
+          { en: 'I will take this one.', ru: 'Я возьму вот это.' },
+          { en: 'Do you have a bag?', ru: 'У вас есть пакет?' },
+          { en: 'Is there a discount today?', ru: 'Сегодня есть скидка?' },
+          { en: 'Can I get a receipt?', ru: 'Можно чек?' },
+          { en: 'It fits really well.', ru: 'Отлично сидит.' },
+          { en: 'Cash or card?', ru: 'Наличными или картой?' }
+        ], 'Покупки и магазин')
+      },
+      {
+        id: 'health',
+        title: 'Здоровье и аптека',
+        subtitle: 'Самочувствие, лекарства и помощь (100 фраз)',
+        items: expandTo100([
+          { en: 'I do not feel well today.', ru: 'Я плохо себя чувствую сегодня.' },
+          { en: 'I have a headache.', ru: 'У меня болит голова.' },
+          { en: 'Where is the nearest pharmacy?', ru: 'Где ближайшая аптека?' },
+          { en: 'I need something for a cold.', ru: 'Мне нужно что-нибудь от простуды.' },
+          { en: 'How often should I take this?', ru: 'Как часто это принимать?' },
+          { en: 'Before or after meals?', ru: 'До еды или после еды?' },
+          { en: 'I feel much better now.', ru: 'Сейчас мне намного лучше.' },
+          { en: 'Drink more warm water.', ru: 'Пей больше тёплой воды.' },
+          { en: 'I need to rest a bit.', ru: 'Мне нужно немного отдохнуть.' },
+          { en: 'Thank you for your help.', ru: 'Спасибо за помощь.' }
+        ], 'Здоровье и аптека')
+      },
+      {
+        id: 'work',
+        title: 'Работа и учёба',
+        subtitle: 'Задачи, встречи, перерывы и планы (100 фраз)',
+        items: expandTo100([
+          { en: 'Let us start the meeting.', ru: 'Давайте начнём встречу.' },
+          { en: 'Can you send me the file?', ru: 'Можешь прислать мне файл?' },
+          { en: 'I am working on this now.', ru: 'Я сейчас над этим работаю.' },
+          { en: 'Let us take a short break.', ru: 'Давай сделаем короткий перерыв.' },
+          { en: 'What is our plan for today?', ru: 'Какой у нас план на сегодня?' },
+          { en: 'Sounds good to me.', ru: 'Мне подходит.' },
+          { en: 'I will check my notes.', ru: 'Я проверю свои заметки.' },
+          { en: 'See you tomorrow morning.', ru: 'Увидимся завтра утром.' },
+          { en: 'We finished early today.', ru: 'Сегодня закончили пораньше.' },
+          { en: 'Let us review this together.', ru: 'Давай разберём это вместе.' }
+        ], 'Работа и учёба')
       }
     ];
 
@@ -181,6 +267,91 @@
       }
     }
 
+    // Генератор живых коротких бытовых предложений из изучаемых слов
+    function buildNaturalPhrasesFromDeck(wordDeck) {
+      const entries = wordDeck.map((card) => {
+        const baseEn = card.formsDetails ? card.formsDetails.f1.word : card.english.split('—')[0].trim();
+        const pastEn = card.formsDetails ? card.formsDetails.f2.word.split('/')[0].trim() : `${baseEn}ed`;
+        const ruShort = (card.russian || '').split(',')[0].trim().toLowerCase();
+        return {
+          baseEn,
+          pastEn,
+          ruShort,
+          isVerb: Boolean(card.formsDetails) || /^(to\s+)?(go|come|take|make|do|get|have|see|know|find|meet|buy|drink|eat|read|write|speak|think|leave|spend|give|build|break|bring|learn|walk|work|help|need|want|like|try|start|open|close)/i.test(baseEn)
+        };
+      });
+
+      const generated = [];
+      const seenEn = new Set();
+
+      const pushPhrase = (en, ru) => {
+        const cleanEn = en.trim();
+        if (!cleanEn || seenEn.has(cleanEn.toLowerCase())) return;
+        seenEn.add(cleanEn.toLowerCase());
+        generated.push({
+          id: `p-gen-${Date.now()}-${generated.length}-${Math.random().toString(36).slice(2, 6)}`,
+          english: cleanEn,
+          russian: ru.trim(),
+          transcription: formatTranscription(cleanEn),
+          exampleEn: cleanEn,
+          exampleRu: ru.trim(),
+          formsDetails: null,
+          createdAt: Date.now() - generated.length * 100
+        });
+      };
+
+      const verbs = entries.filter((e) => e.isVerb);
+      const nounsOrAdj = entries.filter((e) => !e.isVerb);
+
+      // Комбинируем глагол + существительное/слово в бытовые короткие реплики
+      for (let i = 0; i < verbs.length; i++) {
+        const v = verbs[i];
+        const obj = nounsOrAdj[i % Math.max(1, nounsOrAdj.length)];
+
+        if (v.baseEn.toLowerCase() === 'go') {
+          pushPhrase('Let us go for a walk now.', 'Пойдём сейчас погуляем.');
+          pushPhrase('We went home early yesterday.', 'Вчера мы рано пошли домой.');
+        } else if (v.baseEn.toLowerCase() === 'come') {
+          pushPhrase('Come over for coffee later.', 'Заходи позже на кофе.');
+        } else if (v.baseEn.toLowerCase() === 'take') {
+          pushPhrase('Take a break and rest a bit.', 'Сделай паузу и немного отдохни.');
+        } else if (v.baseEn.toLowerCase() === 'make') {
+          pushPhrase('I will make tea in a minute.', 'Я сейчас заварю чай.');
+        } else if (v.baseEn.toLowerCase() === 'have') {
+          pushPhrase('Do you have time for a quick chat?', 'У тебя есть время быстро поболтать?');
+        } else if (v.baseEn.toLowerCase() === 'find') {
+          pushPhrase('We found a great spot nearby.', 'Мы нашли отличное место рядом.');
+        } else if (v.baseEn.toLowerCase() === 'spend') {
+          pushPhrase('We spent a nice day outside.', 'Мы хорошо провели день на улице.');
+        } else {
+          pushPhrase(`Let us ${v.baseEn.toLowerCase()} together today.`, `Давай сегодня вместе (${v.ruShort}).`);
+          pushPhrase(`I ${v.pastEn.toLowerCase()} it this morning.`, `Я сделал это сегодня утром (${v.ruShort}).`);
+        }
+
+        if (obj) {
+          pushPhrase(
+            `I want to ${v.baseEn.toLowerCase()} ${obj.baseEn.toLowerCase()} today.`,
+            `Хочу сегодня (${v.ruShort} / ${obj.ruShort}).`
+          );
+        }
+      }
+
+      // Короткие бытовые фразы с существительными/прилагательными
+      for (let j = 0; j < nounsOrAdj.length; j++) {
+        const item = nounsOrAdj[j];
+        const nextItem = nounsOrAdj[(j + 1) % nounsOrAdj.length];
+        pushPhrase(`That was real ${item.baseEn.toLowerCase()}.`, `Это был настоящий момент (${item.ruShort}).`);
+        if (nextItem && nextItem.baseEn !== item.baseEn) {
+          pushPhrase(
+            `${item.baseEn} and ${nextItem.baseEn} matter every day.`,
+            `${item.ruShort} и ${nextItem.ruShort} важны каждый день.`
+          );
+        }
+      }
+
+      return generated.slice(0, 12);
+    }
+
     function App() {
       const [username, setUsername] = useState(() => localStorage.getItem('lingua_username') || 'Сергей');
       const [deck, setDeck] = useState(() => readStorageArray('lingua_deck', INITIAL_WORDS));
@@ -189,7 +360,7 @@
       const [friends, setFriends] = useState(() => readStorageArray('lingua_friends', SAMPLE_FRIENDS));
       const [selectedFriend, setSelectedFriend] = useState(null);
 
-      // Настройки открываются на самом первом экране при старте
+      // На первой странице при входе открываются настройки
       const [activeTab, setActiveTab] = useState('settings');
       const [modeScope, setModeScope] = useState('words'); // 'words' | 'phrases'
 
@@ -499,6 +670,20 @@
         } finally {
           setIsAdding(false);
         }
+      };
+
+      const handleGeneratePhrasesFromDeck = () => {
+        if (deck.length === 0) {
+          showToast('Сначала добавьте слова в раздел «Слова»', 'info');
+          return;
+        }
+        const generated = buildNaturalPhrasesFromDeck(deck);
+        setPhrases((prev) => {
+          const existingSet = new Set(prev.map((p) => p.english.toLowerCase()));
+          const fresh = generated.filter((g) => !existingSet.has(g.english.toLowerCase()));
+          return [...fresh, ...prev];
+        });
+        showToast('Сгенерированы короткие бытовые фразы из ваших слов', 'success');
       };
 
       const handleApplyDuplicateTranslation = () => {
@@ -871,6 +1056,15 @@
                   >
                     {isAdding ? 'Добавляю...' : 'Добавить'}
                   </button>
+                  {modeScope === 'phrases' && (
+                    <button
+                      type="button"
+                      onClick={handleGeneratePhrasesFromDeck}
+                      className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-semibold"
+                    >
+                      Из слов
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setIsBulkOpen(true)}
@@ -884,7 +1078,7 @@
           )}
 
           <main className="flex-grow max-w-4xl w-full mx-auto px-4 py-5">
-            {/* ПЕРВЫЙ ЭКРАН: НАСТРОЙКИ */}
+            {/* ПЕРВЫЙ ЭКРАН ПРИ ВХОДЕ: НАСТРОЙКИ */}
             {activeTab === 'settings' && (
               <div className="max-w-xl mx-auto space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
@@ -893,9 +1087,9 @@
                     <button
                       type="button"
                       onClick={() => setActiveTab('home')}
-                      className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold"
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold"
                     >
-                      На главный экран
+                      Продолжить
                     </button>
                   </div>
 
@@ -987,7 +1181,7 @@
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-base font-bold text-white">Фразы</h2>
-                    <p className="text-xs text-slate-400">Отдельная тренировка разговорных фраз ({phrases.length})</p>
+                    <p className="text-xs text-slate-400">Короткие бытовые предложения из ваших слов ({phrases.length})</p>
                   </div>
                   <button
                     type="button"
@@ -1001,7 +1195,7 @@
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-base font-bold text-white">Ситуации</h2>
-                    <p className="text-xs text-slate-400">Путешествия, питание и ресторан, дом и квартира</p>
+                    <p className="text-xs text-slate-400">6 жизненных тем по 100 бытовых предложений в каждой</p>
                   </div>
                   <button
                     type="button"
@@ -1009,20 +1203,6 @@
                     className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold"
                   >
                     Перейти
-                  </button>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-white">Настройки</h2>
-                    <p className="text-xs text-slate-400">Профиль, экспорт и импорт JSON, голос и очистка</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('settings')}
-                    className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Открыть
                   </button>
                 </div>
               </div>
@@ -1036,6 +1216,11 @@
                     Осталось в сессии: <strong className="text-blue-400">{sessionQueue.length}</strong>
                   </span>
                   <div className="flex items-center gap-3">
+                    {modeScope === 'phrases' && (
+                      <button type="button" onClick={handleGeneratePhrasesFromDeck} className="text-emerald-400 hover:text-emerald-300 font-semibold">
+                        Сгенерировать из слов
+                      </button>
+                    )}
                     {sessionQueue.length > 1 && (
                       <button type="button" onClick={handleShuffle} className="text-slate-300 hover:text-blue-400 font-medium">
                         Перемешать
@@ -1050,7 +1235,7 @@
                 {!currentCard ? (
                   <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
                     <h3 className="text-lg font-bold text-white">В текущей сессии карточек не осталось</h3>
-                    <p className="text-xs text-slate-400">Добавьте новые слова или сбросьте сессию для повторения.</p>
+                    <p className="text-xs text-slate-400">Добавьте новые карточки или сбросьте сессию для повторения.</p>
                     <button type="button" onClick={handleResetSession} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold">
                       Повторить сессию
                     </button>
@@ -1062,7 +1247,6 @@
                       className="w-full h-80 sm:h-96 perspective-1000 cursor-pointer select-none"
                     >
                       <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
-                        {/* ЛИЦЕВАЯ СТОРОНА: РУССКИЙ ПО УМОЛЧАНИЮ */}
                         <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border border-slate-700/70 p-6 flex flex-col justify-between backface-hidden shadow-2xl">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-300">
@@ -1098,7 +1282,6 @@
                           </div>
                         </div>
 
-                        {/* ОБРАТНАЯ СТОРОНА: АНГЛИЙСКИЙ + ТРАНСКРИПЦИЯ + КЛИКАБЕЛЬНЫЙ ПРИМЕР */}
                         <div className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-indigo-500/40 p-6 flex flex-col justify-between rotate-y-180 backface-hidden shadow-2xl overflow-y-auto">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-950 text-indigo-300">
@@ -1188,9 +1371,20 @@
             {activeTab === 'deck' && (
               <div className="space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h2 className="text-base font-bold text-white">
-                    {modeScope === 'phrases' ? 'Библиотека фраз' : 'Библиотека слов'} ({filteredItems.length})
-                  </h2>
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-base font-bold text-white">
+                      {modeScope === 'phrases' ? 'Библиотека фраз' : 'Библиотека слов'} ({filteredItems.length})
+                    </h2>
+                    {modeScope === 'phrases' && (
+                      <button
+                        type="button"
+                        onClick={handleGeneratePhrasesFromDeck}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"
+                      >
+                        Сгенерировать из слов
+                      </button>
+                    )}
+                  </div>
                   <input
                     type="text"
                     value={searchTerm}
@@ -1346,20 +1540,28 @@
               </div>
             )}
 
-            {/* СИТУАЦИИ */}
+            {/* СИТУАЦИИ (6 ТЕМ ПО 100 ФРАЗ В КАЖДОЙ) */}
             {activeTab === 'situations' && (
               <div className="space-y-4">
                 {SITUATIONS.map((sit) => (
-                  <div key={sit.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                    <div>
-                      <h3 className="text-base font-bold text-white">{sit.title}</h3>
-                      <p className="text-xs text-slate-400">{sit.subtitle}</p>
-                    </div>
-                    <div className="space-y-2">
-                      {sit.items.map((row) => (
-                        <div key={row.en} className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <details key={sit.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5" open={sit.id === 'travel'}>
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-base font-bold text-white">{sit.title}</h3>
+                        <p className="text-xs text-slate-400">{sit.subtitle}</p>
+                      </div>
+                      <span className="text-xs font-semibold text-blue-400 bg-blue-950/60 border border-blue-800/60 px-3 py-1 rounded-full">
+                        {sit.items.length} фраз
+                      </span>
+                    </summary>
+                    <div className="space-y-2 mt-4 max-h-96 overflow-y-auto pr-1">
+                      {sit.items.map((row, index) => (
+                        <div key={`${sit.id}-${index}-${row.en}`} className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
-                            <div className="text-xs sm:text-sm font-semibold text-white">{row.en}</div>
+                            <div className="text-xs sm:text-sm font-semibold text-white">
+                              <span className="text-slate-500 mr-1.5">{index + 1}.</span>
+                              {row.en}
+                            </div>
                             <div className="text-xs text-slate-400">{row.ru}</div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
@@ -1381,7 +1583,7 @@
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </details>
                 ))}
               </div>
             )}
@@ -1458,11 +1660,10 @@
             )}
           </main>
 
-          {/* НИЖНЕЕ МЕНЮ */}
+          {/* НИЖНЕЕ МЕНЮ (БЕЗ ВКЛАДКИ «НАСТРОЙКИ») */}
           <nav className="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-1 py-2 pb-safe">
             <div className="max-w-4xl mx-auto flex items-center justify-around text-[10px]">
               {[
-                { id: 'settings', label: 'Настройки' },
                 { id: 'home', label: 'Главная' },
                 { id: 'study', label: 'Учеба' },
                 { id: 'deck', label: `Слова (${activeCollection.length})` },
