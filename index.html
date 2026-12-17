@@ -333,43 +333,168 @@
     ];
 
     const IRREGULAR_VERBS = {
-      be: { v1: 'be', v2: 'was/were', v3: 'been', tr1: '[biː]', tr2: '[wɒz / wɜː]', tr3: '[biːn]', ru: 'быть' },
+      arise: { v1: 'arise', v2: 'arose', v3: 'arisen', tr1: '[əˈraɪz]', tr2: '[əˈrəʊz]', tr3: '[əˈrɪzn]', ru: 'подниматься' },
+      awake: { v1: 'awake', v2: 'awoke', v3: 'awoken', tr1: '[əˈweɪk]', tr2: '[əˈwəʊk]', tr3: '[əˈwəʊkən]', ru: 'пробуждать' },
+      be: { v1: 'be', v2: 'was/were', v3: 'been', tr1: '[biː]', tr2: '[wɒz/wɜː]', tr3: '[biːn]', ru: 'быть / находиться' },
+      bear: { v1: 'bear', v2: 'bore', v3: 'born', tr1: '[beə]', tr2: '[bɔː]', tr3: '[bɔːn]', ru: 'рождать, переносить' },
+      beat: { v1: 'beat', v2: 'beat', v3: 'beaten', tr1: '[biːt]', tr2: '[biːt]', tr3: '[ˈbiːtn]', ru: 'бить' },
+      become: { v1: 'become', v2: 'became', v3: 'become', tr1: '[bɪˈkʌm]', tr2: '[bɪˈkeɪm]', tr3: '[bɪˈkʌm]', ru: 'становиться' },
       begin: { v1: 'begin', v2: 'began', v3: 'begun', tr1: '[bɪˈɡɪn]', tr2: '[bɪˈɡæn]', tr3: '[bɪˈɡʌn]', ru: 'начинать' },
+      bend: { v1: 'bend', v2: 'bent', v3: 'bent', tr1: '[bɛnd]', tr2: '[bɛnt]', tr3: '[bɛnt]', ru: 'наклонять' },
+      bet: { v1: 'bet', v2: 'bet', v3: 'bet', tr1: '[bɛt]', tr2: '[bɛt]', tr3: '[bɛt]', ru: 'заключать пари' },
+      bind: { v1: 'bind', v2: 'bound', v3: 'bound', tr1: '[baɪnd]', tr2: '[baʊnd]', tr3: '[baʊnd]', ru: 'связывать' },
+      bite: { v1: 'bite', v2: 'bit', v3: 'bitten', tr1: '[baɪt]', tr2: '[bɪt]', tr3: '[ˈbɪtn]', ru: 'кусать' },
+      bleed: { v1: 'bleed', v2: 'bled', v3: 'bled', tr1: '[bliːd]', tr2: '[blɛd]', tr3: '[blɛd]', ru: 'кровоточить' },
+      blow: { v1: 'blow', v2: 'blew', v3: 'blown', tr1: '[bləʊ]', tr2: '[bluː]', tr3: '[bləʊn]', ru: 'дуть' },
       break: { v1: 'break', v2: 'broke', v3: 'broken', tr1: '[breɪk]', tr2: '[brəʊk]', tr3: '[ˈbrəʊkən]', ru: 'ломать' },
+      breed: { v1: 'breed', v2: 'bred', v3: 'bred', tr1: '[briːd]', tr2: '[brɛd]', tr3: '[brɛd]', ru: 'разводить животных' },
       bring: { v1: 'bring', v2: 'brought', v3: 'brought', tr1: '[brɪŋ]', tr2: '[brɔːt]', tr3: '[brɔːt]', ru: 'приносить' },
       build: { v1: 'build', v2: 'built', v3: 'built', tr1: '[bɪld]', tr2: '[bɪlt]', tr3: '[bɪlt]', ru: 'строить' },
       buy: { v1: 'buy', v2: 'bought', v3: 'bought', tr1: '[baɪ]', tr2: '[bɔːt]', tr3: '[bɔːt]', ru: 'покупать' },
+      catch: { v1: 'catch', v2: 'caught', v3: 'caught', tr1: '[kætʃ]', tr2: '[kɔːt]', tr3: '[kɔːt]', ru: 'ловить' },
+      choose: { v1: 'choose', v2: 'chose', v3: 'chosen', tr1: '[tʃuːz]', tr2: '[tʃəʊz]', tr3: '[ˈtʃəʊzn]', ru: 'выбирать' },
+      cling: { v1: 'cling', v2: 'clung', v3: 'clung', tr1: '[klɪŋ]', tr2: '[klʌŋ]', tr3: '[klʌŋ]', ru: 'цепляться' },
       come: { v1: 'come', v2: 'came', v3: 'come', tr1: '[kʌm]', tr2: '[keɪm]', tr3: '[kʌm]', ru: 'приходить' },
+      cost: { v1: 'cost', v2: 'cost', v3: 'cost', tr1: '[kɒst]', tr2: '[kɒst]', tr3: '[kɒst]', ru: 'стоить' },
+      cut: { v1: 'cut', v2: 'cut', v3: 'cut', tr1: '[kʌt]', tr2: '[kʌt]', tr3: '[kʌt]', ru: 'резать' },
+      deal: { v1: 'deal', v2: 'dealt', v3: 'dealt', tr1: '[diːl]', tr2: '[dɛlt]', tr3: '[dɛlt]', ru: 'вести дела' },
+      dig: { v1: 'dig', v2: 'dug', v3: 'dug', tr1: '[dɪɡ]', tr2: '[dʌɡ]', tr3: '[dʌɡ]', ru: 'копать' },
       do: { v1: 'do', v2: 'did', v3: 'done', tr1: '[duː]', tr2: '[dɪd]', tr3: '[dʌn]', ru: 'делать' },
+      draw: { v1: 'draw', v2: 'drew', v3: 'drawn', tr1: '[drɔː]', tr2: '[druː]', tr3: '[drɔːn]', ru: 'рисовать, тянуть' },
       drink: { v1: 'drink', v2: 'drank', v3: 'drunk', tr1: '[drɪŋk]', tr2: '[dræŋk]', tr3: '[drʌŋk]', ru: 'пить' },
-      eat: { v1: 'eat', v2: 'ate', v3: 'eaten', tr1: '[iːt]', tr2: '[et]', tr3: '[ˈiːtn]', ru: 'есть' },
+      drive: { v1: 'drive', v2: 'drove', v3: 'driven', tr1: '[draɪv]', tr2: '[drəʊv]', tr3: '[ˈdrɪvn]', ru: 'водить автомобиль' },
+      eat: { v1: 'eat', v2: 'ate', v3: 'eaten', tr1: '[iːt]', tr2: '[eɪt]', tr3: '[ˈiːtn]', ru: 'кушать' },
+      fall: { v1: 'fall', v2: 'fell', v3: 'fallen', tr1: '[fɔːl]', tr2: '[fɛl]', tr3: '[ˈfɔːlən]', ru: 'падать' },
+      feed: { v1: 'feed', v2: 'fed', v3: 'fed', tr1: '[fiːd]', tr2: '[fɛd]', tr3: '[fɛd]', ru: 'кормить' },
+      feel: { v1: 'feel', v2: 'felt', v3: 'felt', tr1: '[fiːl]', tr2: '[fɛlt]', tr3: '[fɛlt]', ru: 'чувствовать' },
+      fight: { v1: 'fight', v2: 'fought', v3: 'fought', tr1: '[faɪt]', tr2: '[fɔːt]', tr3: '[fɔːt]', ru: 'бороться' },
       find: { v1: 'find', v2: 'found', v3: 'found', tr1: '[faɪnd]', tr2: '[faʊnd]', tr3: '[faʊnd]', ru: 'находить' },
-      get: { v1: 'get', v2: 'got', v3: 'got/gotten', tr1: '[ɡet]', tr2: '[ɡɒt]', tr3: '[ɡɒt / ˈɡɒtn]', ru: 'получать' },
+      flee: { v1: 'flee', v2: 'fled', v3: 'fled', tr1: '[fliː]', tr2: '[flɛd]', tr3: '[flɛd]', ru: 'сбегать' },
+      fly: { v1: 'fly', v2: 'flew', v3: 'flown', tr1: '[flaɪ]', tr2: '[fluː]', tr3: '[fləʊn]', ru: 'летать' },
+      forbid: { v1: 'forbid', v2: 'forbade', v3: 'forbidden', tr1: '[fəˈbɪd]', tr2: '[fəˈbeɪd]', tr3: '[fəˈbɪdn]', ru: 'запрещать' },
+      forget: { v1: 'forget', v2: 'forgot', v3: 'forgotten', tr1: '[fəˈɡɛt]', tr2: '[fəˈɡɒt]', tr3: '[fəˈɡɒtn]', ru: 'забывать' },
+      forgive: { v1: 'forgive', v2: 'forgave', v3: 'forgiven', tr1: '[fəˈɡɪv]', tr2: '[fəˈɡeɪv]', tr3: '[fəˈɡɪvn]', ru: 'прощать' },
+      freeze: { v1: 'freeze', v2: 'froze', v3: 'frozen', tr1: '[friːz]', tr2: '[frəʊz]', tr3: '[ˈfrəʊzn]', ru: 'замораживать' },
+      get: { v1: 'get', v2: 'got', v3: 'got/gotten', tr1: '[ɡɛt]', tr2: '[ɡɒt]', tr3: '[ɡɒt / ˈɡɒtn]', ru: 'получать' },
       give: { v1: 'give', v2: 'gave', v3: 'given', tr1: '[ɡɪv]', tr2: '[ɡeɪv]', tr3: '[ˈɡɪvn]', ru: 'давать' },
-      go: { v1: 'go', v2: 'went', v3: 'gone', tr1: '[ɡəʊ]', tr2: '[went]', tr3: '[ɡɒn]', ru: 'идти, ехать' },
+      go: { v1: 'go', v2: 'went', v3: 'gone', tr1: '[ɡəʊ]', tr2: '[wɛnt]', tr3: '[ɡɒn]', ru: 'идти' },
+      grow: { v1: 'grow', v2: 'grew', v3: 'grown', tr1: '[ɡrəʊ]', tr2: '[ɡruː]', tr3: '[ɡrəʊn]', ru: 'расти' },
+      hang: { v1: 'hang', v2: 'hung', v3: 'hung', tr1: '[hæŋ]', tr2: '[hʌŋ]', tr3: '[hʌŋ]', ru: 'висеть' },
       have: { v1: 'have', v2: 'had', v3: 'had', tr1: '[hæv]', tr2: '[hæd]', tr3: '[hæd]', ru: 'иметь' },
+      hear: { v1: 'hear', v2: 'heard', v3: 'heard', tr1: '[hɪə]', tr2: '[hɜːd]', tr3: '[hɜːd]', ru: 'слышать' },
+      hide: { v1: 'hide', v2: 'hid', v3: 'hidden', tr1: '[haɪd]', tr2: '[hɪd]', tr3: '[ˈhɪdn]', ru: 'прятать' },
+      hit: { v1: 'hit', v2: 'hit', v3: 'hit', tr1: '[hɪt]', tr2: '[hɪt]', tr3: '[hɪt]', ru: 'ударять, попадать' },
+      hold: { v1: 'hold', v2: 'held', v3: 'held', tr1: '[həʊld]', tr2: '[hɛld]', tr3: '[hɛld]', ru: 'держать' },
+      hurt: { v1: 'hurt', v2: 'hurt', v3: 'hurt', tr1: '[hɜːt]', tr2: '[hɜːt]', tr3: '[hɜːt]', ru: 'причинять боль' },
+      keep: { v1: 'keep', v2: 'kept', v3: 'kept', tr1: '[kiːp]', tr2: '[kɛpt]', tr3: '[kɛpt]', ru: 'сохранять, соблюдать' },
       know: { v1: 'know', v2: 'knew', v3: 'known', tr1: '[nəʊ]', tr2: '[njuː]', tr3: '[nəʊn]', ru: 'знать' },
-      learn: { v1: 'learn', v2: 'learnt/learned', v3: 'learnt/learned', tr1: '[lɜːn]', tr2: '[lɜːnt]', tr3: '[lɜːnt]', ru: 'учить, узнавать' },
-      leave: { v1: 'leave', v2: 'left', v3: 'left', tr1: '[liːv]', tr2: '[left]', tr3: '[left]', ru: 'покидать, оставлять' },
-      make: { v1: 'make', v2: 'made', v3: 'made', tr1: '[meɪk]', tr2: '[meɪd]', tr3: '[meɪd]', ru: 'делать, создавать' },
-      meet: { v1: 'meet', v2: 'met', v3: 'met', tr1: '[miːt]', tr2: '[met]', tr3: '[met]', ru: 'встречать' },
-      read: { v1: 'read', v2: 'read', v3: 'read', tr1: '[riːd]', tr2: '[red]', tr3: '[red]', ru: 'читать' },
-      say: { v1: 'say', v2: 'said', v3: 'said', tr1: '[seɪ]', tr2: '[sed]', tr3: '[sed]', ru: 'говорить, сказать' },
+      lay: { v1: 'lay', v2: 'laid', v3: 'laid', tr1: '[leɪ]', tr2: '[leɪd]', tr3: '[leɪd]', ru: 'класть' },
+      lead: { v1: 'lead', v2: 'led', v3: 'led', tr1: '[liːd]', tr2: '[lɛd]', tr3: '[lɛd]', ru: 'вести, лидировать' },
+      learn: { v1: 'learn', v2: 'learnt/learned', v3: 'learnt/learned', tr1: '[lɜːn]', tr2: '[lɜːnt/lɜːnd]', tr3: '[lɜːnt/lɜːnd]', ru: 'учиться, узнавать' },
+      leave: { v1: 'leave', v2: 'left', v3: 'left', tr1: '[liːv]', tr2: '[lɛft]', tr3: '[lɛft]', ru: 'покидать, оставлять' },
+      lend: { v1: 'lend', v2: 'lent', v3: 'lent', tr1: '[lɛnd]', tr2: '[lɛnt]', tr3: '[lɛnt]', ru: 'давать взаймы' },
+      let: { v1: 'let', v2: 'let', v3: 'let', tr1: '[lɛt]', tr2: '[lɛt]', tr3: '[lɛt]', ru: 'позволять' },
+      lie: { v1: 'lie', v2: 'lay', v3: 'lain', tr1: '[laɪ]', tr2: '[leɪ]', tr3: '[leɪn]', ru: 'лежать' },
+      light: { v1: 'light', v2: 'lit', v3: 'lit', tr1: '[laɪt]', tr2: '[lɪt]', tr3: '[lɪt]', ru: 'зажигать, освещать' },
+      lose: { v1: 'lose', v2: 'lost', v3: 'lost', tr1: '[luːz]', tr2: '[lɒst]', tr3: '[lɒst]', ru: 'терять' },
+      make: { v1: 'make', v2: 'made', v3: 'made', tr1: '[meɪk]', tr2: '[meɪd]', tr3: '[meɪd]', ru: 'делать, мастерить' },
+      mean: { v1: 'mean', v2: 'meant', v3: 'meant', tr1: '[miːn]', tr2: '[mɛnt]', tr3: '[mɛnt]', ru: 'значить' },
+      meet: { v1: 'meet', v2: 'met', v3: 'met', tr1: '[miːt]', tr2: '[mɛt]', tr3: '[mɛt]', ru: 'встречать, знакомиться' },
+      pay: { v1: 'pay', v2: 'paid', v3: 'paid', tr1: '[peɪ]', tr2: '[peɪd]', tr3: '[peɪd]', ru: 'платить' },
+      put: { v1: 'put', v2: 'put', v3: 'put', tr1: '[pʊt]', tr2: '[pʊt]', tr3: '[pʊt]', ru: 'класть, ставить' },
+      read: { v1: 'read', v2: 'read', v3: 'read', tr1: '[riːd]', tr2: '[rɛd]', tr3: '[rɛd]', ru: 'читать' },
+      ride: { v1: 'ride', v2: 'rode', v3: 'ridden', tr1: '[raɪd]', tr2: '[rəʊd]', tr3: '[ˈrɪdn]', ru: 'ездить верхом' },
+      ring: { v1: 'ring', v2: 'rang', v3: 'rung', tr1: '[rɪŋ]', tr2: '[ræŋ]', tr3: '[rʌŋ]', ru: 'звонить' },
+      rise: { v1: 'rise', v2: 'rose', v3: 'risen', tr1: '[raɪz]', tr2: '[rəʊz]', tr3: '[ˈrɪzn]', ru: 'возрастать, подниматься' },
+      run: { v1: 'run', v2: 'ran', v3: 'run', tr1: '[rʌn]', tr2: '[ræn]', tr3: '[rʌn]', ru: 'бежать' },
+      say: { v1: 'say', v2: 'said', v3: 'said', tr1: '[seɪ]', tr2: '[sɛd]', tr3: '[sɛd]', ru: 'сказать' },
       see: { v1: 'see', v2: 'saw', v3: 'seen', tr1: '[siː]', tr2: '[sɔː]', tr3: '[siːn]', ru: 'видеть' },
+      seek: { v1: 'seek', v2: 'sought', v3: 'sought', tr1: '[siːk]', tr2: '[sɔːt]', tr3: '[sɔːt]', ru: 'искать' },
+      sell: { v1: 'sell', v2: 'sold', v3: 'sold', tr1: '[sɛl]', tr2: '[səʊld]', tr3: '[səʊld]', ru: 'продавать' },
+      send: { v1: 'send', v2: 'sent', v3: 'sent', tr1: '[sɛnd]', tr2: '[sɛnt]', tr3: '[sɛnt]', ru: 'посылать' },
+      set: { v1: 'set', v2: 'set', v3: 'set', tr1: '[sɛt]', tr2: '[sɛt]', tr3: '[sɛt]', ru: 'устанавливать' },
+      shake: { v1: 'shake', v2: 'shook', v3: 'shaken', tr1: '[ʃeɪk]', tr2: '[ʃʊk]', tr3: '[ˈʃeɪkən]', ru: 'трясти' },
+      shine: { v1: 'shine', v2: 'shone', v3: 'shone', tr1: '[ʃaɪn]', tr2: '[ʃɒn]', tr3: '[ʃɒn]', ru: 'светить, сиять' },
+      shoot: { v1: 'shoot', v2: 'shot', v3: 'shot', tr1: '[ʃuːt]', tr2: '[ʃɒt]', tr3: '[ʃɒt]', ru: 'стрелять' },
+      show: { v1: 'show', v2: 'showed', v3: 'shown', tr1: '[ʃəʊ]', tr2: '[ʃəʊd]', tr3: '[ʃəʊn]', ru: 'показывать' },
+      shrink: { v1: 'shrink', v2: 'shrank', v3: 'shrunk', tr1: '[ʃrɪŋk]', tr2: '[ʃræŋk]', tr3: '[ʃrʌŋk]', ru: 'сжиматься' },
+      shut: { v1: 'shut', v2: 'shut', v3: 'shut', tr1: '[ʃʌt]', tr2: '[ʃʌt]', tr3: '[ʃʌt]', ru: 'закрывать, затворять' },
+      sing: { v1: 'sing', v2: 'sang', v3: 'sung', tr1: '[sɪŋ]', tr2: '[sæŋ]', tr3: '[sʌŋ]', ru: 'петь' },
+      sit: { v1: 'sit', v2: 'sat', v3: 'sat', tr1: '[sɪt]', tr2: '[sæt]', tr3: '[sæt]', ru: 'сидеть' },
+      sleep: { v1: 'sleep', v2: 'slept', v3: 'slept', tr1: '[sliːp]', tr2: '[slɛpt]', tr3: '[slɛpt]', ru: 'спать' },
+      slide: { v1: 'slide', v2: 'slid', v3: 'slid', tr1: '[slaɪd]', tr2: '[slɪd]', tr3: '[slɪd]', ru: 'скользить' },
+      smell: { v1: 'smell', v2: 'smelt', v3: 'smelt', tr1: '[smɛl]', tr2: '[smɛlt]', tr3: '[smɛlt]', ru: 'пахнуть, нюхать' },
       speak: { v1: 'speak', v2: 'spoke', v3: 'spoken', tr1: '[spiːk]', tr2: '[spəʊk]', tr3: '[ˈspəʊkən]', ru: 'говорить' },
-      spend: { v1: 'spend', v2: 'spent', v3: 'spent', tr1: '[spend]', tr2: '[spent]', tr3: '[spent]', ru: 'тратить, проводить время' },
+      spell: { v1: 'spell', v2: 'spelt/spelled', v3: 'spelt/spelled', tr1: '[spɛl]', tr2: '[spɛlt/spɛld]', tr3: '[spɛlt/spɛld]', ru: 'произносить или писать по буквам' },
+      spend: { v1: 'spend', v2: 'spent', v3: 'spent', tr1: '[spɛnd]', tr2: '[spɛnt]', tr3: '[spɛnt]', ru: 'тратить, проводить время' },
+      spill: { v1: 'spill', v2: 'spilt/spilled', v3: 'spilt/spilled', tr1: '[spɪl]', tr2: '[spɪlt/spɪld]', tr3: '[spɪlt/spɪld]', ru: 'разлить' },
+      spin: { v1: 'spin', v2: 'spun', v3: 'spun', tr1: '[spɪn]', tr2: '[spʌn]', tr3: '[spʌn]', ru: 'крутить' },
+      split: { v1: 'split', v2: 'split', v3: 'split', tr1: '[splɪt]', tr2: '[splɪt]', tr3: '[splɪt]', ru: 'разделять, раскалывать' },
+      spoil: { v1: 'spoil', v2: 'spoilt/spoiled', v3: 'spoilt/spoiled', tr1: '[spɔɪl]', tr2: '[spɔɪlt/spɔɪld]', tr3: '[spɔɪlt/spɔɪld]', ru: 'портить' },
+      spread: { v1: 'spread', v2: 'spread', v3: 'spread', tr1: '[sprɛd]', tr2: '[sprɛd]', tr3: '[sprɛd]', ru: 'разворачивать, распространять' },
+      stand: { v1: 'stand', v2: 'stood', v3: 'stood', tr1: '[stænd]', tr2: '[stʊd]', tr3: '[stʊd]', ru: 'стоять' },
+      steal: { v1: 'steal', v2: 'stole', v3: 'stolen', tr1: '[stiːl]', tr2: '[stəʊl]', tr3: '[ˈstəʊlən]', ru: 'воровать' },
+      sting: { v1: 'sting', v2: 'stung', v3: 'stung', tr1: '[stɪŋ]', tr2: '[stʌŋ]', tr3: '[stʌŋ]', ru: 'жалить' },
+      stink: { v1: 'stink', v2: 'stank', v3: 'stunk', tr1: '[stɪŋk]', tr2: '[stæŋk]', tr3: '[stʌŋk]', ru: 'вонять' },
+      strike: { v1: 'strike', v2: 'struck', v3: 'struck', tr1: '[straɪk]', tr2: '[strʌk]', tr3: '[strʌk]', ru: 'бастовать, ударять' },
+      swear: { v1: 'swear', v2: 'swore', v3: 'sworn', tr1: '[sweə]', tr2: '[swɔː]', tr3: '[swɔːn]', ru: 'клясться, ругаться' },
+      sweep: { v1: 'sweep', v2: 'swept', v3: 'swept', tr1: '[swiːp]', tr2: '[swɛpt]', tr3: '[swɛpt]', ru: 'подметать' },
+      swell: { v1: 'swell', v2: 'swelled', v3: 'swollen/swelled', tr1: '[swɛl]', tr2: '[swɛld]', tr3: '[ˈswəʊlən/swɛld]', ru: 'опухать' },
+      swim: { v1: 'swim', v2: 'swam', v3: 'swum', tr1: '[swɪm]', tr2: '[swæm]', tr3: '[swʌm]', ru: 'плавать' },
       take: { v1: 'take', v2: 'took', v3: 'taken', tr1: '[teɪk]', tr2: '[tʊk]', tr3: '[ˈteɪkən]', ru: 'брать' },
+      teach: { v1: 'teach', v2: 'taught', v3: 'taught', tr1: '[tiːtʃ]', tr2: '[tɔːt]', tr3: '[tɔːt]', ru: 'обучать' },
+      tear: { v1: 'tear', v2: 'tore', v3: 'torn', tr1: '[teə]', tr2: '[tɔː]', tr3: '[tɔːn]', ru: 'рвать' },
+      tell: { v1: 'tell', v2: 'told', v3: 'told', tr1: '[tɛl]', tr2: '[təʊld]', tr3: '[təʊld]', ru: 'рассказывать' },
       think: { v1: 'think', v2: 'thought', v3: 'thought', tr1: '[θɪŋk]', tr2: '[θɔːt]', tr3: '[θɔːt]', ru: 'думать' },
+      throw: { v1: 'throw', v2: 'threw', v3: 'thrown', tr1: '[θrəʊ]', tr2: '[θruː]', tr3: '[θrəʊn]', ru: 'бросать' },
+      understand: { v1: 'understand', v2: 'understood', v3: 'understood', tr1: '[ˌʌndəˈstænd]', tr2: '[ˌʌndəˈstʊd]', tr3: '[ˌʌndəˈstʊd]', ru: 'понимать' },
+      wake: { v1: 'wake', v2: 'woke', v3: 'woken', tr1: '[weɪk]', tr2: '[wəʊk]', tr3: '[ˈwəʊkən]', ru: 'будить' },
+      wear: { v1: 'wear', v2: 'wore', v3: 'worn', tr1: '[weə]', tr2: '[wɔː]', tr3: '[wɔːn]', ru: 'носить (одежду)' },
+      win: { v1: 'win', v2: 'won', v3: 'won', tr1: '[wɪn]', tr2: '[wʌn]', tr3: '[wʌn]', ru: 'побеждать, выигрывать' },
+      wind: { v1: 'wind', v2: 'wound', v3: 'wound', tr1: '[waɪnd]', tr2: '[waʊnd]', tr3: '[waʊnd]', ru: 'обматывать, изгибаться' },
       write: { v1: 'write', v2: 'wrote', v3: 'written', tr1: '[raɪt]', tr2: '[rəʊt]', tr3: '[ˈrɪtn]', ru: 'писать' }
     };
 
     const REVERSE_IRREGULAR = {};
     Object.keys(IRREGULAR_VERBS).forEach((v1) => {
       const item = IRREGULAR_VERBS[v1];
-      REVERSE_IRREGULAR[item.v1.toLowerCase()] = v1;
-      item.v2.split('/').forEach((part) => { REVERSE_IRREGULAR[part.trim().toLowerCase()] = v1; });
-      item.v3.split('/').forEach((part) => { REVERSE_IRREGULAR[part.trim().toLowerCase()] = v1; });
+      const register = (token) => {
+        const cleaned = String(token || '').replace(/[()]/g, '').trim().toLowerCase();
+        if (cleaned) REVERSE_IRREGULAR[cleaned] = v1;
+      };
+      register(item.v1);
+      item.v2.split('/').forEach(register);
+      item.v3.split('/').forEach(register);
     });
+
+    // Нормализация ключа для поиска дублей (включая связывание любой формы глагола с его v1)
+    function normalizeEntryKey(cardOrTerm) {
+      const raw = typeof cardOrTerm === 'string'
+        ? cardOrTerm
+        : (cardOrTerm?.formsDetails?.f1?.word || cardOrTerm?.english || '');
+      const baseToken = String(raw)
+        .split('—')[0]
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\([^)]*\)/g, '')
+        .trim()
+        .toLowerCase();
+      return REVERSE_IRREGULAR[baseToken] || baseToken;
+    }
+
+    // Определение, является ли ввод фразой/выражением или отдельным словом/глаголом
+    function detectTargetScope(rawText, currentScope) {
+      if (currentScope === 'phrases') return 'phrases';
+      const cleaned = String(rawText || '')
+        .split(/\s*[-—=:|\t]\s*/)[0]
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const wordsCount = cleaned.split(/\s+/).filter(Boolean).length;
+      if (wordsCount >= 3 || /[.!?]$/.test(cleaned)) {
+        return 'phrases';
+      }
+      return 'words';
+    }
 
     function formatTranscription(text) {
       const cleaned = (text || '').replace(/[^a-zA-Z']/g, '').trim();
@@ -388,7 +513,6 @@
       }
     }
 
-    // Генерация коротких естественных бытовых фраз из слов колоды
     function buildNaturalPhrasesFromDeck(wordDeck) {
       if (!Array.isArray(wordDeck) || wordDeck.length === 0) return [];
 
@@ -493,7 +617,6 @@
       const [phrases, setPhrases] = useState(() => readStorageArray('lingua_phrases', INITIAL_PHRASES));
       const [masteredCards, setMasteredCards] = useState(() => readStorageArray('lingua_mastered', []));
 
-      // Первый экран при входе — «Главная»
       const [activeTab, setActiveTab] = useState('home');
       const [modeScope, setModeScope] = useState('words'); // 'words' | 'phrases'
 
@@ -563,7 +686,6 @@
       }, [selectedVoiceURI]);
 
       const activeCollection = modeScope === 'phrases' ? phrases : deck;
-      const setActiveCollection = modeScope === 'phrases' ? setPhrases : setDeck;
 
       const runPhraseGeneration = (sourceDeck = deck, notify = true) => {
         const generated = buildNaturalPhrasesFromDeck(sourceDeck);
@@ -679,7 +801,8 @@
           : { english: clean, russian: isCyrillic ? clean : clean };
       };
 
-      const buildCardFromRaw = async (rawLine, existingList = activeCollection, asPhrase = modeScope === 'phrases') => {
+      // Автоопределение неправильного глагола, фразы или слова, проверка дублей и выбор раздела
+      const buildCardFromRaw = async (rawLine, currentDeck = deck, currentPhrases = phrases, preferScope = modeScope) => {
         const line = String(rawLine || '').trim();
         if (!line) return null;
 
@@ -699,13 +822,17 @@
           right = parts.slice(1).join(' ').trim();
         }
 
+        const targetScope = detectTargetScope(strippedBrackets, preferScope);
+        const asPhrase = targetScope === 'phrases';
+        const existingList = asPhrase ? currentPhrases : currentDeck;
+
         let english = '';
         let russian = '';
         let formsDetails = null;
 
         if (!asPhrase) {
-          const lowerLeft = left.toLowerCase();
-          const verbKey = IRREGULAR_VERBS[lowerLeft] ? lowerLeft : REVERSE_IRREGULAR[lowerLeft];
+          const firstToken = left.split(/\s+/)[0].replace(/[()]/g, '').toLowerCase();
+          const verbKey = IRREGULAR_VERBS[firstToken] ? firstToken : REVERSE_IRREGULAR[firstToken];
           if (verbKey && IRREGULAR_VERBS[verbKey]) {
             const v = IRREGULAR_VERBS[verbKey];
             english = `${v.v1} — ${v.v2} — ${v.v3}`;
@@ -734,8 +861,8 @@
           }
 
           if (!asPhrase) {
-            const candidateKey = english.split('—')[0].trim().toLowerCase();
-            const foundVerbKey = IRREGULAR_VERBS[candidateKey] ? candidateKey : REVERSE_IRREGULAR[candidateKey];
+            const candidateToken = english.split('—')[0].trim().split(/\s+/)[0].toLowerCase();
+            const foundVerbKey = IRREGULAR_VERBS[candidateToken] ? candidateToken : REVERSE_IRREGULAR[candidateToken];
             if (foundVerbKey && IRREGULAR_VERBS[foundVerbKey]) {
               const v = IRREGULAR_VERBS[foundVerbKey];
               english = `${v.v1} — ${v.v2} — ${v.v3}`;
@@ -751,22 +878,41 @@
 
         const finalEn = english.trim();
         const finalRu = russian.trim();
-        const uniqueKey = (formsDetails ? formsDetails.f1.word : finalEn).toLowerCase();
+        const uniqueKey = normalizeEntryKey({ english: finalEn, formsDetails });
 
-        const duplicate = existingList.find((item) => {
-          const itemKey = (item.formsDetails ? item.formsDetails.f1.word : item.english).toLowerCase();
-          return itemKey === uniqueKey;
-        });
+        // Ищем дубль в целевом разделе и в «Словах» (чтобы формы глагола не дублировались)
+        const duplicate = existingList.find((item) => normalizeEntryKey(item) === uniqueKey) ||
+          (!asPhrase ? null : currentDeck.find((item) => normalizeEntryKey(item) === uniqueKey));
+
+        const matchedScope = existingList.some((item) => normalizeEntryKey(item) === uniqueKey)
+          ? targetScope
+          : 'words';
 
         if (duplicate) {
-          if (duplicate.russian.toLowerCase() !== finalRu.toLowerCase()) {
-            return { isDuplicate: true, existingCard: duplicate, newRussian: finalRu };
+          const existingTranslations = duplicate.russian.split('/').map((s) => s.trim().toLowerCase());
+          const isSameTranslation = existingTranslations.includes(finalRu.toLowerCase()) ||
+            duplicate.russian.toLowerCase() === finalRu.toLowerCase();
+          if (!isSameTranslation && finalRu) {
+            return {
+              isDuplicate: true,
+              existingCard: duplicate,
+              newRussian: finalRu,
+              scope: matchedScope,
+              isIrregular: Boolean(duplicate.formsDetails || formsDetails)
+            };
           }
-          return { isExists: true, existingCard: duplicate };
+          return {
+            isExists: true,
+            existingCard: duplicate,
+            scope: matchedScope,
+            isIrregular: Boolean(duplicate.formsDetails || formsDetails)
+          };
         }
 
         const primaryWord = formsDetails ? formsDetails.f1.word : finalEn;
         return {
+          scope: targetScope,
+          isIrregular: Boolean(formsDetails),
           card: {
             id: `${asPhrase ? 'p' : 'w'}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             english: finalEn,
@@ -785,23 +931,30 @@
         if (!newWordInput.trim()) return;
         setIsAdding(true);
         try {
-          const outcome = await buildCardFromRaw(newWordInput, activeCollection, modeScope === 'phrases');
+          const outcome = await buildCardFromRaw(newWordInput, deck, phrases, modeScope);
           if (!outcome) return;
+          const folderLabel = outcome.scope === 'phrases'
+            ? '«Фразы»'
+            : outcome.isIrregular
+            ? '«Глаголы» (и «Слова»)'
+            : '«Слова»';
+
           if (outcome.isExists) {
-            showToast(`"${outcome.existingCard.english}" уже есть в списке`, 'info');
+            showToast(`Повтор: "${outcome.existingCard.english}" уже есть в ${folderLabel}`, 'info');
             setNewWordInput('');
             return;
           }
           if (outcome.isDuplicate) {
-            setDuplicatePrompt({
-              ...outcome,
-              scope: modeScope
-            });
+            setDuplicatePrompt(outcome);
             return;
           }
-          setActiveCollection((prev) => [outcome.card, ...prev]);
+          if (outcome.scope === 'phrases') {
+            setPhrases((prev) => [outcome.card, ...prev]);
+          } else {
+            setDeck((prev) => [outcome.card, ...prev]);
+          }
           setNewWordInput('');
-          showToast(`Добавлено: ${outcome.card.english}`, 'success');
+          showToast(`Добавлено в ${folderLabel}: ${outcome.card.english}`, 'success');
         } finally {
           setIsAdding(false);
         }
@@ -821,36 +974,60 @@
         }
         setDuplicatePrompt(null);
         setNewWordInput('');
-        showToast('Вариант перевода добавлен', 'success');
+        showToast('Вариант перевода добавлен в существующую карточку', 'success');
       };
 
       const handleBulkImport = async () => {
         const lines = bulkInput.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         if (lines.length === 0) return;
         setIsBulkRunning(true);
-        let addedCount = 0;
+        let addedWords = 0;
+        let addedPhrases = 0;
+        let addedVerbs = 0;
         let mergedCount = 0;
+        let skippedDuplicates = 0;
+
         try {
-          let workingList = [...activeCollection];
+          let workingDeck = [...deck];
+          let workingPhrases = [...phrases];
+
           for (const line of lines) {
-            const res = await buildCardFromRaw(line, workingList, modeScope === 'phrases');
+            const res = await buildCardFromRaw(line, workingDeck, workingPhrases, modeScope);
             if (!res) continue;
             if (res.card) {
-              workingList = [res.card, ...workingList];
-              addedCount += 1;
+              if (res.scope === 'phrases') {
+                workingPhrases = [res.card, ...workingPhrases];
+                addedPhrases += 1;
+              } else {
+                workingDeck = [res.card, ...workingDeck];
+                addedWords += 1;
+                if (res.isIrregular) addedVerbs += 1;
+              }
             } else if (res.isDuplicate) {
-              workingList = workingList.map((item) => (
+              const mergeItem = (item) => (
                 item.id === res.existingCard.id
                   ? { ...item, russian: `${item.russian} / ${res.newRussian}` }
                   : item
-              ));
+              );
+              if (res.scope === 'phrases') {
+                workingPhrases = workingPhrases.map(mergeItem);
+              } else {
+                workingDeck = workingDeck.map(mergeItem);
+              }
               mergedCount += 1;
+            } else if (res.isExists) {
+              skippedDuplicates += 1;
             }
           }
-          setActiveCollection(workingList);
+
+          setDeck(workingDeck);
+          setPhrases(workingPhrases);
           setBulkInput('');
           setIsBulkOpen(false);
-          showToast(`Добавлено: ${addedCount}, дополнено переводов: ${mergedCount}`, 'success');
+          showToast(
+            `Слов: +${addedWords} (глаголов: ${addedVerbs}), фраз: +${addedPhrases}, дополнено: ${mergedCount}, повторов пропущено: ${skippedDuplicates}`,
+            'success'
+          );
         } finally {
           setIsBulkRunning(false);
         }
@@ -909,7 +1086,8 @@
       };
 
       const handleDeleteItem = (id) => {
-        setActiveCollection((prev) => prev.filter((c) => c.id !== id));
+        setDeck((prev) => prev.filter((c) => c.id !== id));
+        setPhrases((prev) => prev.filter((c) => c.id !== id));
         setMasteredCards((prev) => prev.filter((c) => c.id !== id));
         setSessionQueue((prev) => prev.filter((qId) => qId !== id));
         showToast('Карточка удалена', 'info');
@@ -944,10 +1122,11 @@
             formsDetails: null
           };
         }
-        setActiveCollection((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        setDeck((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        setPhrases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
         setMasteredCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
         setEditingCard(null);
-        showToast('Карточка сохранена', 'success');
+        showToast('Карточка сохранена и распределена по разделам', 'success');
       };
 
       const handleExportJson = () => {
@@ -1008,7 +1187,7 @@
       };
 
       const handleAddSituationItem = async (item) => {
-        const res = await buildCardFromRaw(`${item.en} — ${item.ru}`, phrases, true);
+        const res = await buildCardFromRaw(`${item.en} — ${item.ru}`, deck, phrases, 'phrases');
         if (res?.card) {
           setPhrases((prev) => [res.card, ...prev]);
           showToast(`Добавлено во «Фразы»: ${item.en}`, 'success');
@@ -1034,23 +1213,19 @@
         });
       };
 
-      const handleAddTokenToDeck = () => {
+      const handleAddTokenToDeck = async () => {
         if (!selectedTokenModal) return;
-        const exists = deck.some((c) => c.english.toLowerCase() === selectedTokenModal.word.toLowerCase());
-        if (exists) {
-          showToast(`"${selectedTokenModal.word}" уже есть в словах`, 'info');
+        const res = await buildCardFromRaw(
+          `${selectedTokenModal.word} [${selectedTokenModal.transcription.replace(/[[\]]/g, '')}] — ${selectedTokenModal.translation}`,
+          deck,
+          phrases,
+          'words'
+        );
+        if (res?.card) {
+          setDeck((prev) => [res.card, ...prev]);
+          showToast(`Добавлено в ${res.isIrregular ? '«Глаголы» и «Слова»' : '«Слова»'}: ${res.card.english}`, 'success');
         } else {
-          setDeck((prev) => [{
-            id: `w-${Date.now()}`,
-            english: selectedTokenModal.word,
-            russian: selectedTokenModal.translation,
-            transcription: selectedTokenModal.transcription,
-            exampleEn: `I know the word "${selectedTokenModal.word}".`,
-            exampleRu: `Я знаю слово "${selectedTokenModal.translation}".`,
-            formsDetails: null,
-            createdAt: Date.now()
-          }, ...prev]);
-          showToast(`Добавлено в слова: ${selectedTokenModal.word}`, 'success');
+          showToast(`"${selectedTokenModal.word}" уже есть в списке`, 'info');
         }
         setSelectedTokenModal(null);
       };
@@ -1142,7 +1317,7 @@
                     LinguaCards — {activeTab === 'home' ? 'Главная' : activeTab === 'settings' ? 'Настройки' : activeTab === 'situations' ? 'Ситуации' : modeScope === 'phrases' ? 'Фразы' : 'Слова'}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {username} · Слов: {deck.length} · Фраз: {phrases.length} · Выучено: {masteredCards.length}
+                    {username} · Слов: {deck.length} · Глаголов: {irregularItems.length} · Фраз: {phrases.length}
                   </div>
                 </div>
               </button>
@@ -1166,7 +1341,7 @@
                   type="text"
                   value={newWordInput}
                   onChange={(e) => setNewWordInput(e.target.value)}
-                  placeholder={modeScope === 'phrases' ? 'Введите фразу или пару «EN — RU»...' : 'Введите слово, глагол (например: come) или пару...'}
+                  placeholder={modeScope === 'phrases' ? 'Введите фразу или пару «EN — RU»...' : 'Введите слово, глагол (например: went, arise) или пару...'}
                   className="flex-grow px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                 />
                 <div className="flex gap-2 flex-wrap">
@@ -1199,7 +1374,6 @@
           )}
 
           <main className="flex-grow max-w-4xl w-full mx-auto px-4 py-5">
-            {/* ГЛАВНАЯ СТРАНИЦА */}
             {activeTab === 'home' && (
               <div className="max-w-xl mx-auto space-y-3">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
@@ -1260,7 +1434,6 @@
               </div>
             )}
 
-            {/* НАСТРОЙКИ */}
             {activeTab === 'settings' && (
               <div className="max-w-xl mx-auto space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
@@ -1334,7 +1507,6 @@
               </div>
             )}
 
-            {/* УЧЕБА */}
             {activeTab === 'study' && (
               <div className="max-w-lg mx-auto space-y-4">
                 <div className="flex items-center justify-between text-xs px-1">
@@ -1493,7 +1665,6 @@
               </div>
             )}
 
-            {/* БИБЛИОТЕКА СЛОВ / ФРАЗ */}
             {activeTab === 'deck' && (
               <div className="space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1589,7 +1760,6 @@
               </div>
             )}
 
-            {/* НЕПРАВИЛЬНЫЕ ГЛАГОЛЫ */}
             {activeTab === 'verbs' && (
               <div className="space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
@@ -1630,7 +1800,6 @@
               </div>
             )}
 
-            {/* ВЫУЧЕНО */}
             {activeTab === 'mastered' && (
               <div className="space-y-4">
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1666,7 +1835,6 @@
               </div>
             )}
 
-            {/* СИТУАЦИИ (6 ТЕМ ПО 100 ФРАЗ В КАЖДОЙ) */}
             {activeTab === 'situations' && (
               <div className="space-y-4">
                 {SITUATIONS.map((sit) => (
@@ -1715,7 +1883,6 @@
             )}
           </main>
 
-          {/* НИЖНИЙ БАР: «Главная» и «Назад» всегда; остальные кнопки — только внутри «Слова» и «Фразы» */}
           <nav className="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-1 py-2 pb-safe">
             <div className="max-w-4xl mx-auto flex items-center justify-around text-[10px]">
               <button
@@ -1756,19 +1923,18 @@
             </div>
           </nav>
 
-          {/* МОДАЛЬНОЕ ОКНО МАССОВОЙ ЗАГРУЗКИ */}
           {isBulkOpen && (
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
                 <h3 className="text-base font-bold text-white">Загрузка списком</h3>
                 <p className="text-xs text-slate-400">
-                  Каждый элемент с новой строки: слово, фраза, пара «слово — перевод» или неправильный глагол.
+                  Приложение само распознает повторы, неправильные глаголы и фразы и разложит по нужным разделам.
                 </p>
                 <textarea
                   rows={7}
                   value={bulkInput}
                   onChange={(e) => setBulkInput(e.target.value)}
-                  placeholder={'adventure — приключение\nгоризонт\nspend'}
+                  placeholder={'arise [əˈraɪz] — подниматься\nwent — ходить (прошедшее)\nCan I have some water? — Можно воды?'}
                   className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white"
                 />
                 <div className="flex justify-end gap-2">
@@ -1788,7 +1954,6 @@
             </div>
           )}
 
-          {/* МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ */}
           {editingCard && (
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <form onSubmit={handleSaveEditCard} className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
@@ -1883,7 +2048,6 @@
             </div>
           )}
 
-          {/* МОДАЛЬНОЕ ОКНО ДУБЛИКАТА */}
           {duplicatePrompt && (
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 text-center shadow-2xl">
@@ -1905,7 +2069,6 @@
             </div>
           )}
 
-          {/* МОДАЛЬНОЕ ОКНО КЛИКАБЕЛЬНОГО СЛОВА ИЗ ПРИМЕРА */}
           {selectedTokenModal && (
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-3 text-center shadow-2xl">
@@ -1924,7 +2087,6 @@
             </div>
           )}
 
-          {/* ПОДТВЕРЖДЕНИЕ ОЧИСТКИ */}
           {confirmClearOpen && (
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 text-center shadow-2xl">
