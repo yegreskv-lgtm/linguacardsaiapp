@@ -467,7 +467,6 @@
       item.v3.split('/').forEach(register);
     });
 
-    // Нормализация ключа для поиска дублей (включая связывание любой формы глагола с его v1)
     function normalizeEntryKey(cardOrTerm) {
       const raw = typeof cardOrTerm === 'string'
         ? cardOrTerm
@@ -481,12 +480,11 @@
       return REVERSE_IRREGULAR[baseToken] || baseToken;
     }
 
-    // Определение, является ли ввод фразой/выражением или отдельным словом/глаголом
     function detectTargetScope(rawText, currentScope) {
       if (currentScope === 'phrases') return 'phrases';
       const cleaned = String(rawText || '')
         .split(/\s*[-—=:|\t]\s*/)[0]
-        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\[[^\]]+\]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
       const wordsCount = cleaned.split(/\s+/).filter(Boolean).length;
@@ -513,102 +511,54 @@
       }
     }
 
-    function buildNaturalPhrasesFromDeck(wordDeck) {
-      if (!Array.isArray(wordDeck) || wordDeck.length === 0) return [];
-
-      const entries = wordDeck.map((card) => {
-        const baseEn = (card.formsDetails ? card.formsDetails.f1.word : card.english.split('—')[0]).trim();
-        const pastEn = card.formsDetails ? card.formsDetails.f2.word.split('/')[0].trim() : `${baseEn}ed`;
-        const ruFirst = (card.russian || '').split(/[,/]/)[0].trim().toLowerCase();
-        const isVerb = Boolean(card.formsDetails) || Object.prototype.hasOwnProperty.call(IRREGULAR_VERBS, baseEn.toLowerCase()) ||
-          /^(go|come|take|make|do|get|have|see|know|find|meet|buy|drink|eat|read|write|speak|think|leave|spend|give|build|break|bring|learn|walk|work|help|need|want|like|try|start|open|close|grab)$/i.test(baseEn);
-        return { baseEn, pastEn, ruFirst, isVerb };
-      });
-
-      const generated = [];
-      const seenEn = new Set();
-
-      const addPhrase = (en, ru) => {
-        const cleanEn = String(en || '').trim();
-        const cleanRu = String(ru || '').trim();
-        if (!cleanEn || seenEn.has(cleanEn.toLowerCase())) return;
-        seenEn.add(cleanEn.toLowerCase());
-        generated.push({
-          id: `p-gen-${Date.now()}-${generated.length}-${Math.random().toString(36).slice(2, 6)}`,
-          english: cleanEn,
-          russian: cleanRu,
-          transcription: formatTranscription(cleanEn),
-          exampleEn: cleanEn,
-          exampleRu: cleanRu,
-          formsDetails: null,
-          createdAt: Date.now() - generated.length * 100
-        });
+    // Возвращает все формы слова (включая v1/v2/v3 неправильного глагола), чтобы подтягивать фразы из раздела «Фразы»
+    function getMatchTokensForCard(card) {
+      if (!card) return [];
+      const tokens = new Set();
+      const addWordForms = (w) => {
+        const clean = String(w || '').toLowerCase().replace(/[^a-z']/g, '').trim();
+        if (!clean || clean.length < 2) return;
+        tokens.add(clean);
+        const verbKey = IRREGULAR_VERBS[clean] ? clean : REVERSE_IRREGULAR[clean];
+        if (verbKey && IRREGULAR_VERBS[verbKey]) {
+          const v = IRREGULAR_VERBS[verbKey];
+          tokens.add(v.v1.toLowerCase());
+          v.v2.split('/').forEach((part) => {
+            const p = part.replace(/[^a-z']/g, '').trim().toLowerCase();
+            if (p) tokens.add(p);
+          });
+          v.v3.split('/').forEach((part) => {
+            const p = part.replace(/[^a-z']/g, '').trim().toLowerCase();
+            if (p) tokens.add(p);
+          });
+        }
       };
 
-      const verbs = entries.filter((e) => e.isVerb);
-      const others = entries.filter((e) => !e.isVerb);
+      if (card.formsDetails) {
+        ['f1', 'f2', 'f3'].forEach((k) => addWordForms(card.formsDetails[k]?.word));
+      } else {
+        const firstPart = String(card.english || '').split('—')[0].trim();
+        firstPart.split(/\s+/).forEach(addWordForms);
+      }
+      return Array.from(tokens);
+    }
 
-      const templatesByVerb = {
-        go: [
-          ['Let us go for a walk now.', 'Пойдём сейчас погуляем.'],
-          ['We went home early yesterday.', 'Вчера мы рано пошли домой.']
-        ],
-        come: [
-          ['Come over for coffee later.', 'Заходи позже на кофе.'],
-          ['Are you coming home soon?', 'Ты скоро идёшь домой?']
-        ],
-        take: [
-          ['Take a short break now.', 'Сделай сейчас короткий перерыв.'],
-          ['I took an umbrella with me.', 'Я взял с собой зонт.']
-        ],
-        make: [
-          ['I will make tea in a minute.', 'Я сейчас заварю чай.'],
-          ['We made a simple plan.', 'Мы составили простой план.']
-        ],
-        find: [
-          ['We found a great spot nearby.', 'Мы нашли отличное место рядом.'],
-          ['Did you find your keys?', 'Ты нашёл свои ключи?']
-        ],
-        spend: [
-          ['We spent a nice day outside.', 'Мы хорошо провели день на улице.'],
-          ['Do not spend too much today.', 'Не трать сегодня слишком много.']
-        ],
-        have: [
-          ['Do you have time for a quick coffee?', 'У тебя есть время быстро выпить кофе?'],
-          ['We had a busy morning.', 'У нас было насыщенное утро.']
-        ]
-      };
+    function findMatchingPhrases(card, allPhrases) {
+      if (!card || !Array.isArray(allPhrases) || allPhrases.length === 0) return [];
+      const matchTokens = getMatchTokensForCard(card);
+      if (matchTokens.length === 0) return [];
 
-      verbs.forEach((v, idx) => {
-        const key = v.baseEn.toLowerCase();
-        if (templatesByVerb[key]) {
-          templatesByVerb[key].forEach(([en, ru]) => addPhrase(en, ru));
-        } else {
-          addPhrase(`Let us ${key} together today.`, `Давай сегодня вместе (${v.ruFirst}).`);
-          addPhrase(`I ${v.pastEn.toLowerCase()} it this morning.`, `Я сделал это сегодня утром (${v.ruFirst}).`);
+      const pattern = new RegExp(`\\b(${matchTokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i');
+      const seen = new Set();
+      return allPhrases.filter((p) => {
+        const textEn = String(p.english || '').trim();
+        if (!textEn || seen.has(textEn.toLowerCase())) return false;
+        if (pattern.test(textEn)) {
+          seen.add(textEn.toLowerCase());
+          return true;
         }
-
-        const partner = others[idx % Math.max(1, others.length)];
-        if (partner && partner.baseEn.toLowerCase() !== key) {
-          addPhrase(
-            `We can ${key} with ${partner.baseEn.toLowerCase()} today.`,
-            `Можем сегодня сделать это с учётом (${v.ruFirst} / ${partner.ruFirst}).`
-          );
-        }
+        return false;
       });
-
-      others.forEach((item, idx) => {
-        const nextItem = others[(idx + 1) % others.length];
-        addPhrase(`That feels very ${item.baseEn.toLowerCase()}.`, `Это звучит очень по делу (${item.ruFirst}).`);
-        if (nextItem && nextItem.baseEn.toLowerCase() !== item.baseEn.toLowerCase()) {
-          addPhrase(
-            `${item.baseEn} and ${nextItem.baseEn} matter every day.`,
-            `${item.ruFirst} и ${nextItem.ruFirst} важны каждый день.`
-          );
-        }
-      });
-
-      return generated.slice(0, 16);
     }
 
     function App() {
@@ -687,26 +637,6 @@
 
       const activeCollection = modeScope === 'phrases' ? phrases : deck;
 
-      const runPhraseGeneration = (sourceDeck = deck, notify = true) => {
-        const generated = buildNaturalPhrasesFromDeck(sourceDeck);
-        if (generated.length === 0) {
-          if (notify) showToast('Сначала добавьте слова в раздел «Слова»', 'info');
-          return;
-        }
-        setPhrases((prev) => {
-          const existingSet = new Set(prev.map((p) => p.english.toLowerCase()));
-          const fresh = generated.filter((g) => !existingSet.has(g.english.toLowerCase()));
-          const toAdd = fresh.length > 0 ? fresh : generated.slice(0, 4).map((g, i) => ({
-            ...g,
-            id: `p-regen-${Date.now()}-${i}`
-          }));
-          if (notify) {
-            showToast(`Сгенерировано фраз из слов: ${toAdd.length}`, 'success');
-          }
-          return [...toAdd, ...prev];
-        });
-      };
-
       useEffect(() => {
         const masteredIds = new Set(masteredCards.map((m) => m.id));
         const pool = activeCollection.filter((c) => !masteredIds.has(c.id));
@@ -726,6 +656,11 @@
         const targetId = sessionQueue[currentCardIndex] || sessionQueue[0];
         return activeCollection.find((c) => c.id === targetId) || null;
       }, [sessionQueue, currentCardIndex, activeCollection]);
+
+      const matchedPhrasesForCard = useMemo(() => {
+        if (!currentCard || modeScope === 'phrases') return [];
+        return findMatchingPhrases(currentCard, phrases);
+      }, [currentCard, phrases, modeScope]);
 
       const speakText = (text) => {
         if (!('speechSynthesis' in window) || !text) return;
@@ -801,7 +736,6 @@
           : { english: clean, russian: isCyrillic ? clean : clean };
       };
 
-      // Автоопределение неправильного глагола, фразы или слова, проверка дублей и выбор раздела
       const buildCardFromRaw = async (rawLine, currentDeck = deck, currentPhrases = phrases, preferScope = modeScope) => {
         const line = String(rawLine || '').trim();
         if (!line) return null;
@@ -880,7 +814,6 @@
         const finalRu = russian.trim();
         const uniqueKey = normalizeEntryKey({ english: finalEn, formsDetails });
 
-        // Ищем дубль в целевом разделе и в «Словах» (чтобы формы глагола не дублировались)
         const duplicate = existingList.find((item) => normalizeEntryKey(item) === uniqueKey) ||
           (!asPhrase ? null : currentDeck.find((item) => normalizeEntryKey(item) === uniqueKey));
 
@@ -1233,9 +1166,6 @@
       const openPhrasesSection = () => {
         setModeScope('phrases');
         setActiveTab('deck');
-        if (deck.length > 0 && phrases.length <= 2) {
-          runPhraseGeneration(deck, false);
-        }
       };
 
       const filteredItems = useMemo(() => {
@@ -1352,15 +1282,6 @@
                   >
                     {isAdding ? 'Добавляю...' : 'Добавить'}
                   </button>
-                  {modeScope === 'phrases' && (
-                    <button
-                      type="button"
-                      onClick={() => runPhraseGeneration(deck, true)}
-                      className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-semibold"
-                    >
-                      Сгенерировать из слов
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => setIsBulkOpen(true)}
@@ -1393,7 +1314,7 @@
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-base font-bold text-white">Фразы</h2>
-                    <p className="text-xs text-slate-400">Короткие бытовые предложения из ваших слов ({phrases.length})</p>
+                    <p className="text-xs text-slate-400">Короткие бытовые предложения для подтягивания к словам ({phrases.length})</p>
                   </div>
                   <button
                     type="button"
@@ -1514,11 +1435,6 @@
                     Осталось в сессии: <strong className="text-blue-400">{sessionQueue.length}</strong>
                   </span>
                   <div className="flex items-center gap-3">
-                    {modeScope === 'phrases' && (
-                      <button type="button" onClick={() => runPhraseGeneration(deck, true)} className="text-emerald-400 hover:text-emerald-300 font-semibold">
-                        Сгенерировать из слов
-                      </button>
-                    )}
                     {sessionQueue.length > 1 && (
                       <button type="button" onClick={handleShuffle} className="text-slate-300 hover:text-blue-400 font-medium">
                         Перемешать
@@ -1613,21 +1529,55 @@
                               </>
                             )}
 
-                            <div className="pt-2 border-t border-indigo-900/50 text-xs" onClick={(e) => e.stopPropagation()}>
-                              <div className="flex flex-wrap justify-center gap-1.5 mb-1">
-                                {(currentCard.exampleEn || '').split(/\s+/).filter(Boolean).map((tok, idx) => (
-                                  <button
-                                    key={`${tok}-${idx}`}
-                                    type="button"
-                                    onClick={() => handleTokenClick(tok)}
-                                    className="px-1.5 py-0.5 rounded bg-slate-900/90 hover:bg-blue-600 text-slate-200 hover:text-white italic transition-colors"
-                                  >
-                                    {tok}
-                                  </button>
-                                ))}
-                              </div>
-                              <p className="text-slate-400">{currentCard.exampleRu}</p>
+                            <div className="text-sm font-semibold text-emerald-300">
+                              {currentCard.russian}
                             </div>
+
+                            {modeScope !== 'phrases' ? (
+                              <div className="pt-2 border-t border-indigo-900/50 text-xs text-left space-y-1.5" onClick={(e) => e.stopPropagation()}>
+                                <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/80 text-center">
+                                  Фразы из раздела «Фразы» ({matchedPhrasesForCard.length})
+                                </div>
+                                {matchedPhrasesForCard.length > 0 ? (
+                                  <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                                    {matchedPhrasesForCard.map((ph) => (
+                                      <div key={ph.id} className="bg-slate-950/80 border border-indigo-900/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                                        <div>
+                                          <div className="font-semibold text-slate-100">{ph.english}</div>
+                                          <div className="text-[11px] text-slate-400">{ph.russian}</div>
+                                        </div>
+                                        <button
+                                          type="button"
+                                          onClick={() => speakText(ph.english)}
+                                          className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300 shrink-0"
+                                        >
+                                          Звук
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="text-center text-slate-400">
+                                    В разделе «Фразы» пока нет фраз с этим словом.
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="pt-2 border-t border-indigo-900/50 text-xs" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex flex-wrap justify-center gap-1.5">
+                                  {(currentCard.english || '').split(/\s+/).filter(Boolean).map((tok, idx) => (
+                                    <button
+                                      key={`${tok}-${idx}`}
+                                      type="button"
+                                      onClick={() => handleTokenClick(tok)}
+                                      className="px-1.5 py-0.5 rounded bg-slate-900/90 hover:bg-blue-600 text-slate-200 hover:text-white italic transition-colors"
+                                    >
+                                      {tok}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
 
                           <div className="text-center text-xs text-indigo-300/70">
@@ -1672,15 +1622,6 @@
                     <h2 className="text-base font-bold text-white">
                       {modeScope === 'phrases' ? 'Библиотека фраз' : 'Библиотека слов'} ({filteredItems.length})
                     </h2>
-                    {modeScope === 'phrases' && (
-                      <button
-                        type="button"
-                        onClick={() => runPhraseGeneration(deck, true)}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"
-                      >
-                        Сгенерировать из слов
-                      </button>
-                    )}
                   </div>
                   <input
                     type="text"
@@ -1694,6 +1635,7 @@
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredItems.map((card) => {
                     const isMastered = masteredCards.some((m) => m.id === card.id);
+                    const linkedPhrases = modeScope === 'phrases' ? [] : findMatchingPhrases(card, phrases);
                     return (
                       <div key={card.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
                         <div className="flex items-start justify-between gap-2">
@@ -1723,6 +1665,20 @@
                               <div key={k} className="bg-slate-950 border border-slate-800 rounded-lg p-2">
                                 <div className="font-bold text-indigo-300">{card.formsDetails[k].word}</div>
                                 <div className="text-[10px] font-mono text-slate-400">{card.formsDetails[k].tr}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {modeScope !== 'phrases' && linkedPhrases.length > 0 && (
+                          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 space-y-1 text-xs">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                              Фразы ({linkedPhrases.length})
+                            </div>
+                            {linkedPhrases.slice(0, 3).map((ph) => (
+                              <div key={ph.id} className="text-slate-300">
+                                <span className="font-medium text-white">{ph.english}</span>
+                                <span className="text-slate-400"> — {ph.russian}</span>
                               </div>
                             ))}
                           </div>
